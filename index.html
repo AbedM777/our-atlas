@@ -517,12 +517,12 @@ function renderFacts(c){const box=$("#csFacts");if(!box)return;const f=FACTS?.[c
 function drawClimate(el,m){const W=340,H=150,top=22,bot=104,ms="JFMAMJJASOND",now=new Date().getMonth();
   const v=m.filter(Boolean),mx=Math.max(...v.map(x=>x.hi)),mn=Math.min(...v.map(x=>x.lo)),span=Math.max(mx-mn,1),y=t=>top+(mx-t)/span*(bot-top-14);
   const prMax=Math.max(...v.map(x=>x.pr),1),cw=W/12;let g="";
-  m.forEach((x,i)=>{const cx=i*cw+cw/2;if(!x)return;const good=x.hi>=18&&x.hi<=30&&x.rd<=12;
+  m.forEach((x,i)=>{const cx=i*cw+cw/2;if(!x)return;const good=x.hi>=18&&x.hi<=30&&x.rd<=14;
     if(i===now)g+=`<rect x="${i*cw+2}" y="2" width="${cw-4}" height="${H-4}" rx="7" fill="var(--paper)"/>`;
     g+=`<text class="hi" x="${cx}" y="${y(x.hi)-6}" text-anchor="middle">${x.hi}°</text><rect x="${cx-5}" y="${y(x.hi)}" width="10" height="${Math.max(y(x.lo)-y(x.hi),3)}" rx="5" fill="${good?GOLD:"var(--terracotta)"}" opacity="${good?1:.55}"/><text x="${cx}" y="${y(x.lo)+12}" text-anchor="middle">${x.lo}°</text>`;
     const ph=x.pr/prMax*18;g+=`<rect x="${cx-6}" y="${H-24-ph}" width="12" height="${Math.max(ph,1)}" rx="2" fill="#3C6E71" opacity=".7"/><text x="${cx}" y="${H-8}" text-anchor="middle" ${i===now?'class="hi"':""}>${ms[i]}</text>`});
   el.innerHTML=el.querySelector("small").outerHTML+`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Monthly temperatures and rain">${g}</svg>
-   <i style="display:flex;gap:12px;flex-wrap:wrap;margin-top:4px"><span><span class="dot" style="background:${GOLD}"></span> pleasant (18–30°, ≤12 rainy days)</span><span><span class="dot" style="background:#3C6E71"></span> rain</span></i>`}
+   <i style="display:flex;gap:12px;flex-wrap:wrap;margin-top:4px"><span><span class="dot" style="background:${GOLD}"></span> pleasant (18–30°, ≤14 rainy days)</span><span><span class="dot" style="background:#3C6E71"></span> rain</span></i>`}
 /* trip editor */
 function openTrip(id){const tr=id?S.col.trips.get(id):null;const today=new Date().toISOString().slice(0,10);
   S.draft=tr?structuredClone(tr):{id:"t"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),title:"",start:today,end:"",who:viewIds(),cs:[],ct:[],note:""};
