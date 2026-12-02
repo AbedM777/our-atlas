@@ -49,7 +49,7 @@ main{overflow-y:auto;-webkit-overflow-scrolling:touch;position:relative}
 #t-map{padding:0;height:100%;position:relative;background:var(--sea)}
 #mapWrap{position:absolute;inset:0;touch-action:none}
 #mapSvg{display:block;width:100%;height:100%}
-.sphere{fill:var(--sea)}.grat{fill:none;stroke:var(--line);stroke-width:.5;vector-effect:non-scaling-stroke;opacity:.6}
+.sphere{fill:var(--sea)}.grat{fill:none;stroke:var(--line);stroke-width:.5;vector-effect:non-scaling-stroke;opacity:.45;stroke-dasharray:2 3}
 #cg path,#pg path{stroke:var(--border);stroke-width:.6;vector-effect:non-scaling-stroke;fill:var(--land);transition:fill .25s}
 #cg path[data-c]{cursor:pointer}
 .mdot{stroke:var(--border);stroke-width:1;vector-effect:non-scaling-stroke}
@@ -67,6 +67,13 @@ main{overflow-y:auto;-webkit-overflow-scrolling:touch;position:relative}
 .card h2{font:600 20px/1.15 Fraunces,Georgia,serif;margin:0 0 12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .card h2 small{font:500 14px Inter,sans-serif;color:var(--ink-soft)}
 .hero svg{width:100%;height:auto;display:block;border-radius:12px;background:var(--sea)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+.tile{background:var(--paper-deep);border-radius:14px;padding:10px 6px;text-align:center}
+.tile b{display:block;font:600 24px/1.1 Fraunces,Georgia,serif}.tile span{font-size:12px;color:var(--ink-soft)}
+.ctrl{display:flex;flex-direction:column;background:var(--card);border-radius:14px;box-shadow:0 2px 10px #0002;overflow:hidden}
+.ctrl button{min-height:44px;min-width:44px;padding:0 12px;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500}
+.ctrl button+button{border-top:1px solid var(--line)}
+.count{font-size:13px;color:var(--ink-soft);padding:4px 0 2px}
 .big{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;text-align:center}
 .big b{font:600 clamp(48px,15vw,68px)/1 Fraunces,Georgia,serif;display:block}
 .big b small{font-size:.45em;font-weight:600}
@@ -100,6 +107,9 @@ main{overflow-y:auto;-webkit-overflow-scrolling:touch;position:relative}
 .tabs{display:flex;justify-content:space-around;background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(var(--safe-b) + 6px)}
 .tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;font-weight:500;color:var(--ink-soft);min-height:50px;justify-content:center;border-radius:12px}
 .tabs button[aria-current=page]{color:var(--terracotta)}
+.tabs button svg{transition:transform .2s}.tabs button[aria-current=page] svg{transform:translateY(-1px)}
+.tabs button[aria-current=page]::before{content:"";position:absolute;width:48px;height:32px;border-radius:12px;background:color-mix(in srgb,var(--terracotta) 13%,transparent);transform:translateY(-9px)}
+.tabs button{position:relative}
 .tabs svg{width:25px;height:25px}
 .btn{min-height:46px;padding:0 18px;border-radius:14px;background:var(--ink);color:var(--paper);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .btn.ghost{background:var(--paper-deep);color:var(--ink)}
@@ -133,7 +143,7 @@ main{overflow-y:auto;-webkit-overflow-scrolling:touch;position:relative}
 .city b{flex:1;font-weight:500}
 .mini{min-height:34px;min-width:34px;padding:0 10px;border-radius:99px;font-size:13px;font-weight:600;background:var(--paper-deep)}
 .mini[aria-pressed=true]{color:#fff}
-#toast{position:fixed;left:50%;bottom:calc(var(--safe-b) + 84px);transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+#toast{position:fixed;left:50%;top:calc(var(--safe-t) + 176px);transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
 #toast.on{opacity:1}
 .fam{display:flex;align-items:center;gap:12px}
 .av{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:#fff;font:600 20px Fraunces,serif;flex:none}
@@ -171,9 +181,11 @@ ol.steps{padding-left:20px;margin:6px 0}ol.steps li{margin:6px 0}
         <button class="pill" id="wishTog" aria-pressed="true">♡ Wishlist</button>
       </span>
     </div>
-    <div class="float" style="top:60px;right:12px;flex-direction:column;align-items:flex-end">
-      <button class="pill" id="fitMine">Mine</button>
-      <button class="pill" id="fitWorld">World</button>
+    <div class="float" style="top:62px;right:12px">
+      <div class="ctrl">
+        <button id="fitMine" aria-label="Zoom to our countries"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></button>
+        <button id="fitWorld" aria-label="Show whole world"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c-3 3.2-3 13.8 0 17M12 3.5c3 3.2 3 13.8 0 17"/></svg></button>
+      </div>
     </div>
     <div class="legend" id="legend"></div>
     <button class="fab float" id="fab" style="right:16px;bottom:16px" aria-label="Add countries">
@@ -280,7 +292,7 @@ function needTraveler(){toast("Add a traveler first");go("family")}
 
 /* ---------- map ---------- */
 function buildMap(world){
-  proj=L.geoRobinson();proj.fitWidth(1000,{type:"Sphere"});gp=L.geoPath(proj);MH=gp.bounds({type:"Sphere"})[1][1];
+  proj=L.geoMiller().rotate([-11,0]);proj.fitWidth(1000,{type:"Sphere"});{const y0=proj([-11,84])[1],y1=proj([-11,-58])[1],t=proj.translate();proj.translate([t[0],t[1]-y0]);MH=y1-y0;proj.clipExtent([[0,0],[1000,MH]])}gp=L.geoPath(proj);
   const feats=L.feature(world,world.objects.countries).features;const area={},main={},lab={},labA={};
   let paths="";
   for(const f of feats){const d=gp(f);if(!d)continue;const c=f.id;paths+=c?`<path d="${d}" data-c="${c}"/>`:`<path d="${d}"/>`;
@@ -292,21 +304,21 @@ function buildMap(world){
   S.dots=C.filter(x=>!area[x.c]||area[x.c]<6).map(x=>{const p=x.p?proj(x.p):null;return p?{c:x.c,x:p[0],y:p[1]}:null}).filter(Boolean);
   for(const d of S.dots){if(!S.bounds[d.c])S.bounds[d.c]=[[d.x-2,d.y-2],[d.x+2,d.y+2]];S.lab[d.c]=[d.x,d.y];S.dotC=S.dotC||new Set();S.dotC.add(d.c)}
   const defs=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)"><rect width="5" height="5" fill="var(--land)"/><line x1="0" y1="0" x2="0" y2="5" stroke="var(--hatch)" stroke-width="2.2"/></pattern></defs>`;
-  const sph=gp({type:"Sphere"}),gr=gp(L.geoGraticule10());
+  const sph=`M0,0H1000V${MH}H0Z`,gr=gp(L.geoGraticule().step([30,30])());
   $("#mapSvg").innerHTML=defs+`<g id="zl"><path class="sphere" d="${sph}"/><path class="grat" d="${gr}"/><g id="cg">${paths}</g><g id="dg"></g><g id="ctg"></g><g id="lg"></g></g>`;
-  S.passMap=`<svg viewBox="0 18 1000 425" aria-label="Passport map">${defs.replace('id="hatch"','id="hatch2"')}<path class="sphere" d="${sph}"/><g id="pg">${paths}</g><g id="pdg"></g></svg>`;
+  S.passMap=`<svg viewBox="0 0 1000 ${MH}" aria-label="Passport map">${defs.replace('id="hatch"','id="hatch2"')}<path class="sphere" d="${sph}"/><g id="pg">${paths}</g><g id="pdg"></g></svg>`;
   svgSel=L.select("#mapSvg");const zl=$("#zl");
   zm=L.zoom().on("zoom",e=>{zl.setAttribute("transform",e.transform);K=e.transform.k;sizeDots()});
   svgSel.call(zm).on("dblclick.zoom",null);
   $("#mapSvg").addEventListener("click",e=>{const el=e.target.closest("[data-c]");if(el)openCountry(el.dataset.c)});
   const ro=new ResizeObserver(()=>{const r=$("#mapWrap").getBoundingClientRect();if(!r.width)return;K0=r.width/1000;
-    zm.scaleExtent([Math.min(K0,r.height/MH)*.9,K0*60]).translateExtent([[-600,-500],[1600,MH+500]]);if(!S.fitted){S.fitted=true;fitMine()}});
+    zm.scaleExtent([K0,K0*60]).translateExtent([[0,-MH*.15],[1000,MH*1.15]]);if(!S.fitted){S.fitted=true;fitMine()}});
   ro.observe($("#mapWrap"));
 }
 function fitTo(b){const r=$("#mapWrap").getBoundingClientRect();if(!r.width)return;const pad=40,W=r.width,H=r.height;
-  let k=Math.min((W-2*pad)/Math.max(b[1][0]-b[0][0],1),(H-2*pad-60)/Math.max(b[1][1]-b[0][1],1));k=Math.max(Math.min(k,K0*14),Math.min(K0,H/MH)*.9);
+  let k=Math.min((W-2*pad)/Math.max(b[1][0]-b[0][0],1),(H-2*pad-60)/Math.max(b[1][1]-b[0][1],1));k=Math.max(Math.min(k,K0*14),K0);
   const t=L.zoomIdentity.translate(W/2-k*(b[0][0]+b[1][0])/2,H/2+20-k*(b[0][1]+b[1][1])/2).scale(k);svgSel.call(zm.transform,t)}
-function fitWorld(){fitTo([[0,0],[1000,MH*.88]])}
+function fitWorld(){fitTo([[0,0],[1000,MH]])}
 function fitMine(){const cs=C.filter(x=>stat(x.c).v.length&&S.bounds?.[x.c]).map(x=>S.bounds[x.c]);if(!cs.length)return fitWorld();
   fitTo([[Math.min(...cs.map(b=>b[0][0])),Math.min(...cs.map(b=>b[0][1]))],[Math.max(...cs.map(b=>b[1][0])),Math.max(...cs.map(b=>b[1][1]))]])}
 function sizeDots(){for(const d of $$("#dg circle"))d.setAttribute("r",5/K);for(const d of $$("#ctg circle"))d.setAttribute("r",3.6/K);sizeLabels()}
@@ -346,10 +358,12 @@ function renderPassport(st){
   const ids=viewIds(),n=st.un.length,pct=Math.round(n/195*100),col=ids.length>1?GOLD:(ids[0]?tCol(ids[0]):GOLD);
   const who=ids.length>1?(ids.length===2?"Together — at least one of us":"Together"):(ids[0]?esc(tName(ids[0])):"");
   const nextM=[5,10,25,50,75,100,150,195].find(m=>m>n);
-  let h=banner()+`<div class="card hero"><h2>${who}<small>${st.cities} cities</small></h2>${S.passMap||""}
+  const trips=[...S.col.trips.values()].filter(tr=>(tr.who||[]).some(t=>ids.includes(t))).length,conts=Object.values(st.byK).filter(v=>v.v).length;
+  let h=banner()+`<div class="card hero"><h2>${who}</h2>${S.passMap||""}
    <div class="big"><div><b style="color:${col}">${n}<small> / 195</small></b><span>countries</span></div><div><b style="color:${col}">${pct}<small>%</small></b><span>of the world</span></div></div>
    <div class="meter"><i style="width:${Math.max(pct,1)}%;background:${col}"></i></div>
-   <div class="muted" style="text-align:center">Based on 195 UN countries${st.ter.length?` · plus ${st.ter.length} territor${st.ter.length>1?"ies":"y"}`:""}${nextM?` · ${nextM-n} to go until ${nextM}`:""}</div></div>`;
+   <div class="muted" style="text-align:center">Based on 195 UN countries${st.ter.length?` · plus ${st.ter.length} territor${st.ter.length>1?"ies":"y"}`:""}${nextM?` · ${nextM-n} to go until ${nextM}`:""}</div>
+   <div class="tiles"><div class="tile"><b>${st.cities}</b><span>cities</span></div><div class="tile"><b>${conts}<small style="font-size:.6em">/7</small></b><span>continents</span></div><div class="tile"><b>${st.wish.length}</b><span>wishlist</span></div><div class="tile"><b>${trips}</b><span>trips</span></div></div></div>`;
   h+=`<div class="card"><h2>Continents<small>${Object.entries(st.byK).filter(([k,v])=>v.v).length} of 7</small></h2>`+
     ["EU","AS","AF","NA","SA","OC","AN"].map(k=>{const v=st.byK[k]||{n:0,v:0},p=v.n?Math.round(v.v/v.n*100):0;
     return`<div class="crow"><span>${CONT[k]}</span><div class="meter"><i style="width:${p}%;background:${col};${p?"":"min-width:0"}"></i></div><span class="mono">${v.v}/${v.n}</span><span class="mono">${p}%</span></div>`}).join("")+`</div>`;
@@ -381,7 +395,8 @@ function renderList(){
   const rows=C.filter(x=>{if(S.cont&&x.k!==S.cont)return false;if(q&&!norm(x.n).includes(q)&&x.c.toLowerCase()!==q)return false;const s=stat(x.c,ids);
     switch(S.filter){case"v":return s.v.length;case"w":return s.w.length;case"n":return!s.v.length;case"both":return s.v.length===2;case"o0":return s.v.length===1&&s.v[0]===ids[0];case"o1":return s.v.length===1&&s.v[0]===ids[1];default:return true}});
   const dis=S.canWrite&&ids.length?"":"disabled";
-  $("#list").innerHTML=banner()+(rows.length?rows.map(x=>{const s=stat(x.c,ids),allV=ids.length&&s.v.length===ids.length,allW=ids.length&&s.w.length===ids.length;
+  const nv=rows.filter(x=>stat(x.c,ids).v.length).length;
+  $("#list").innerHTML=banner()+`<div class="count">${rows.length} ${rows.length===1?"place":"places"} · ${nv} visited</div>`+(rows.length?rows.map(x=>{const s=stat(x.c,ids),allV=ids.length&&s.v.length===ids.length,allW=ids.length&&s.w.length===ids.length;
     const dots=T().filter(t=>mk(t.id,x.c)?.v).map(t=>`<i class="dot" style="background:${tCol(t.id)};width:8px;height:8px"></i>`).join("");
     return`<div class="row" data-open="${x.c}"><span class="fl">${flag(x.c)}</span><span class="rn"><b>${esc(x.n)}</b><small>${CONT[x.k]||""}${x.u?"":" · territory"} ${dots}</small></span>
     <button class="tb" data-visit="${x.c}" aria-pressed="${!!allV}" aria-label="Been to ${esc(x.n)}" ${dis}>${ICON.flag}</button>
@@ -431,6 +446,7 @@ function loadCities(){return citiesP||(citiesP=fetch("cities.json").then(r=>r.js
 function searchCities(q,cc,lim=8){if(!CITIES||!q)return[];const k=norm(q);const a=[],b=[];for(const c of CITIES){if(cc&&c.c!==cc)continue;if(c.k.startsWith(k))a.push(c);else if(k.length>2&&c.k.includes(k))b.push(c);if(a.length>=lim)break}return a.concat(b).slice(0,lim)}
 function openCountry(c){const x=CB[c];if(!x)return;S.sheet={type:"country",c};loadCities();
   openSheet(`<div class="shead"><span class="fl">${flag(c)}</span><div><h2>${esc(x.n)}</h2><div class="muted">${CONT[x.k]||""}${x.u?"":" · territory"}</div></div><button class="close" data-close aria-label="Close">${ICON.x}</button></div>
+  <div id="csStat" class="banner" style="display:flex;align-items:center;gap:8px"></div>
   <div id="csWho"></div>
   <div class="sec">Add a visit year</div><div class="inl"><input id="yIn" type="number" inputmode="numeric" min="1950" max="2100" placeholder="${new Date().getFullYear()}"><button class="btn" data-addyear>Add</button></div>
   <div class="sec">Cities</div><div id="csCities"></div>
@@ -438,6 +454,9 @@ function openCountry(c){const x=CB[c];if(!x)return;S.sheet={type:"country",c};lo
   <div class="sec">Notes</div><textarea id="nIn" placeholder="Favourite places, tips, memories…"></textarea>
   <div id="csTrips"></div>`);updateCountry()}
 function updateCountry(){const c=S.sheet.c,ts=T(),dis=S.canWrite?"":"disabled";
+  {const v=ts.filter(t=>mk(t.id,c)?.v),w=ts.filter(t=>mk(t.id,c)?.w&&!mk(t.id,c)?.v),nm=a=>a.map(t=>esc(t.name)).join(" & ");
+   const col=v.length===ts.length&&ts.length>1?GOLD:v.length?tCol(v[0].id):"var(--hatch)";
+   $("#csStat").innerHTML=`<i class="dot" style="background:${col}"></i>`+(v.length?(v.length===ts.length&&ts.length>1?(ts.length===2?"Both of you have been here":"Everyone has been here"):nm(v)+" has been here"):"Not visited yet")+(w.length?` · on ${nm(w)}'s wishlist`:"")}
   $("#csWho").innerHTML=ts.length?ts.map(t=>{const m=mk(t.id,c),col=tCol(t.id);return`<div class="who"><span class="nm"><i class="dot" style="background:${col}"></i>${esc(t.name)}</span>
     <button class="tog" data-tv="${esc(t.id)}" aria-pressed="${!!m?.v}" style="${m?.v?`background:${col}`:""}" ${dis}>${ICON.flag.replace("<svg",'<svg width="17" height="17"')}${m?.v?"Been":"Not yet"}</button>
     <button class="tog" data-tw="${esc(t.id)}" aria-pressed="${!!m?.w}" style="${m?.w?"background:var(--terracotta)":""}" ${dis}>${ICON.heart.replace("<svg",'<svg width="17" height="17"')}Wish</button>
