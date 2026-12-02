@@ -1,6 +1,6 @@
 {
-  "name": "Our Atlas",
-  "short_name": "Our Atlas",
+  "name": "Around the World",
+  "short_name": "Around the World",
   "description": "Our family's private travel atlas — countries, cities, trips and wishlist.",
   "scope": "./",
   "display": "standalone",

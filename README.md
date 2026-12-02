@@ -1,4 +1,4 @@
-# Our Atlas
+# Around the World
 
 A private travel atlas for Abed, Mais and the family: countries, cities, trips and a wishlist on a real world map, synced live between phones. It runs in Safari, installs to the iPhone home screen and works offline.
 
@@ -8,7 +8,7 @@ A private travel atlas for Abed, Mais and the family: countries, cities, trips a
 
 ## Each phone
 1. Open the family link in **Safari**, then tap Share → **Add to Home Screen**.
-2. Open **Our Atlas** from the icon, go to **Family** and tap **This is me**.
+2. Open **Around the World** from the icon, go to **Family** and tap **This is me**.
 
 ## Files
 | File | What it is |
