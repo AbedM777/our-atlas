@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Our Atlas">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#EFE7D8">
+<title>Our Travel Atlas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, personal, a couple's shared logbook — calm and precise.
+   IDEA: a cloth-bound travel atlas / passport the family stamps together.
+   PICTURE: the true Robinson world map, countries inked in each traveler's colour.
+   COLOUR+TYPE: Travel Atlas system — paper, ink, terracotta (Abed), teal (Mais), gold (together); Fraunces, Inter, Plex Mono.
+   LAYOUT: iPhone app shell — header with traveler switch, one scrolling screen, bottom tab bar. */
+:root{color-scheme:light dark;
+--paper:light-dark(#EFE7D8,#121a2a);--paper-deep:light-dark(#E6DCC7,#1a2336);--card:light-dark(#F7F1E5,#192236);
+--ink:light-dark(#1F2A44,#EFE7D8);--ink-soft:light-dark(#4B5468,#A7AFC0);--land:light-dark(#DED2B8,#2B3550);
+--sea:light-dark(#D5DDD9,#17203a);--line:light-dark(#CDBFA3,#34415e);--border:light-dark(#F7F1E5,#121a2a);
+--terracotta:#B0432C;--teal:#3C6E71;--gold:#B8873D;--hatch:light-dark(#7d8496,#8b93a6);
+--safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100dvh}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+input,textarea,select{font:16px Inter,system-ui,sans-serif;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:11px 13px;width:100%}
+textarea{min-height:84px;resize:vertical}
+.serif{font-family:Fraunces,Georgia,serif}.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.top{padding:calc(var(--safe-t) + 10px) 16px 10px;background:var(--paper);background-image:radial-gradient(var(--line) 1px,transparent 1.3px);background-size:14px 14px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.brand h1{font:600 24px/1.05 Fraunces,Georgia,serif;margin:0;flex:1}
+.me{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;background:var(--ink-soft)}
+.seg{display:flex;gap:4px;padding:4px;background:var(--paper-deep);border-radius:14px;overflow-x:auto}
+.seg button{flex:1 0 auto;min-height:40px;padding:0 14px;border-radius:10px;font-weight:500;font-size:15px;display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;color:var(--ink-soft)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+main{overflow-y:auto;-webkit-overflow-scrolling:touch;position:relative}
+.tab{padding:16px 16px 28px}.tab[hidden]{display:none}
+#t-map{padding:0;height:100%;position:relative;background:var(--sea)}
+#mapWrap{position:absolute;inset:0;touch-action:none}
+#mapSvg{display:block;width:100%;height:100%}
+.sphere{fill:var(--sea)}.grat{fill:none;stroke:var(--line);stroke-width:.5;vector-effect:non-scaling-stroke;opacity:.6}
+#cg path,#pg path{stroke:var(--border);stroke-width:.6;vector-effect:non-scaling-stroke;fill:var(--land);transition:fill .25s}
+#cg path[data-c]{cursor:pointer}
+.mdot{stroke:var(--border);stroke-width:1;vector-effect:non-scaling-stroke}
+.cdot{stroke:var(--border);stroke-width:1.5;vector-effect:non-scaling-stroke}
+.float{position:absolute;display:flex;gap:8px;z-index:2}
+.pill{background:var(--card);border-radius:999px;box-shadow:0 2px 10px #0002;min-height:40px;padding:0 14px;display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:500}
+.pill[aria-pressed=false]{opacity:.65}
+.fab{width:56px;height:56px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;box-shadow:0 4px 14px #0004}
+.legend{position:absolute;left:12px;bottom:12px;background:var(--card);border-radius:14px;padding:8px 12px;font-size:13px;box-shadow:0 2px 10px #0002;display:grid;gap:3px;z-index:2}
+.legend span{display:flex;align-items:center;gap:7px}
+.swatch{width:14px;height:10px;border-radius:3px;flex:none}
+.card{background:var(--card);border-radius:20px;padding:18px;position:relative;margin-bottom:14px}
+.card::after{content:"";position:absolute;inset:5px;border:1px dashed var(--line);border-radius:16px;pointer-events:none}
+.card h2{font:600 20px/1.15 Fraunces,Georgia,serif;margin:0 0 12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card h2 small{font:500 14px Inter,sans-serif;color:var(--ink-soft)}
+.hero svg{width:100%;height:auto;display:block;border-radius:12px;background:var(--sea)}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;text-align:center}
+.big b{font:600 clamp(48px,15vw,68px)/1 Fraunces,Georgia,serif;display:block}
+.big b small{font-size:.45em;font-weight:600}
+.big span{color:var(--ink-soft);font-size:15px}
+.meter{height:12px;border-radius:99px;background:var(--paper-deep);overflow:hidden;margin:14px 0 6px}
+.meter i{display:block;height:100%;border-radius:99px;min-width:12px}
+.muted{color:var(--ink-soft);font-size:14px}
+.crow{display:grid;grid-template-columns:7.2em minmax(0,1fr) 3.4em 2.8em;align-items:center;gap:10px;padding:5px 0;font-size:15px}
+.crow .meter{margin:0;height:10px}
+.crow .mono{text-align:right;font-size:14px;white-space:nowrap}
+.venn{display:grid;grid-template-columns:1fr;gap:6px;justify-items:center}
+.venn svg{width:100%;max-width:340px;height:auto}
+.vlab{font:600 30px Fraunces,Georgia,serif}
+.flags{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;background:var(--paper-deep);font-size:14px;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.chip .x{opacity:.6;margin-left:2px}
+.chips .chip{flex:none}.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.years{display:flex;align-items:flex-end;gap:6px;height:120px;padding-top:6px}
+.years div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;font-size:12px;height:100%}
+.years i{width:100%;max-width:28px;border-radius:6px 6px 2px 2px;background:var(--gold);display:block}
+.listHead{position:sticky;top:0;z-index:3;background:var(--paper);margin:-16px -16px 6px;padding:12px 16px 4px;border-bottom:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transparent);cursor:pointer}
+.fl{font-size:30px;line-height:1;width:40px;text-align:center;flex:none}
+.rn{flex:1}.rn b{font-weight:500;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rn small{color:var(--ink-soft);font-size:13px;display:flex;gap:5px;align-items:center}
+.tb{width:46px;height:44px;border-radius:12px;background:var(--paper-deep);display:grid;place-items:center;flex:none}
+.tb[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.tb.h[aria-pressed=true]{background:var(--terracotta);color:#fff}
+.tb svg{width:21px;height:21px}
+.tabs{display:flex;justify-content:space-around;background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(var(--safe-b) + 6px)}
+.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;font-weight:500;color:var(--ink-soft);min-height:50px;justify-content:center;border-radius:12px}
+.tabs button[aria-current=page]{color:var(--terracotta)}
+.tabs svg{width:25px;height:25px}
+.btn{min-height:46px;padding:0 18px;border-radius:14px;background:var(--ink);color:var(--paper);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.ghost{background:var(--paper-deep);color:var(--ink)}
+.btn.danger{background:var(--terracotta);color:#fff}
+.btn:disabled,.tb:disabled{opacity:.4}
+.trip{cursor:pointer}
+.trip h3{font:600 19px/1.2 Fraunces,Georgia,serif;margin:0 0 4px}
+.empty{text-align:center;padding:30px 12px;color:var(--ink-soft)}
+.empty .serif{font-size:22px;color:var(--ink);display:block;margin-bottom:6px}
+.banner{margin:0 0 12px;padding:10px 14px;border-radius:14px;background:var(--paper-deep);font-size:14px}
+#scrim{position:fixed;inset:0;background:#0006;z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}
+#scrim.on{opacity:1;pointer-events:auto}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;background:var(--card);border-radius:24px 24px 0 0;max-height:88dvh;overflow-y:auto;padding:8px 18px calc(var(--safe-b) + 24px);transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);max-width:640px;margin:0 auto}
+#sheet.on{transform:none}
+.grab{width:40px;height:5px;border-radius:9px;background:var(--line);margin:4px auto 10px}
+.shead{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.shead .fl{font-size:44px;width:52px}
+.shead h2{font:600 26px/1.1 Fraunces,Georgia,serif;margin:0}
+.close{width:44px;height:44px;border-radius:50%;background:var(--paper-deep);display:grid;place-items:center;margin-left:auto;flex:none}
+.sec{margin:18px 0 8px;font-weight:600;font-size:15px}
+.who{display:flex;align-items:center;gap:10px;padding:8px 0;flex-wrap:wrap}
+.who .nm{flex:1;font-weight:500;display:flex;align-items:center;gap:8px}
+.tog{min-height:40px;padding:0 14px;border-radius:12px;background:var(--paper-deep);font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:6px}
+.tog[aria-pressed=true]{color:#fff}
+.yrs{flex-basis:100%;display:flex;gap:6px;flex-wrap:wrap;padding-left:18px}
+.inl{display:flex;gap:8px}
+.res{display:grid;margin-top:6px}
+.res button{text-align:left;padding:10px 6px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center;min-height:44px}
+.res small{color:var(--ink-soft);margin-left:auto;white-space:nowrap}
+.city{display:flex;align-items:center;gap:8px;padding:6px 0;flex-wrap:wrap}
+.city b{flex:1;font-weight:500}
+.mini{min-height:34px;min-width:34px;padding:0 10px;border-radius:99px;font-size:13px;font-weight:600;background:var(--paper-deep)}
+.mini[aria-pressed=true]{color:#fff}
+#toast{position:fixed;left:50%;bottom:calc(var(--safe-b) + 84px);transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+#toast.on{opacity:1}
+.fam{display:flex;align-items:center;gap:12px}
+.av{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:#fff;font:600 20px Fraunces,serif;flex:none}
+.sw{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.sw button{width:36px;height:36px;border-radius:50%;border:3px solid transparent}
+.sw button[aria-pressed=true]{border-color:var(--ink)}
+ol.steps{padding-left:20px;margin:6px 0}ol.steps li{margin:6px 0}
+#auth{position:fixed;inset:0;z-index:40;background:var(--paper);background-image:radial-gradient(var(--line) 1px,transparent 1.3px);background-size:14px 14px;display:grid;place-items:center;padding:calc(var(--safe-t) + 24px) 20px calc(var(--safe-b) + 24px);overflow-y:auto}
+#auth[hidden]{display:none}
+.authbox{width:100%;max-width:380px}
+.authbox h1{font:600 40px/1.05 Fraunces,Georgia,serif;margin:14px 0 6px}
+.authbox label{display:block;margin-top:14px;font-size:14px;color:var(--ink-soft)}
+.authbox .btn{width:100%;margin-top:18px}
+.link{color:var(--terracotta);font-weight:500;padding:10px 0;min-height:44px}
+.err{color:var(--terracotta);font-size:14px;min-height:20px;margin-top:10px}
+@media (prefers-reduced-motion:reduce){#sheet,#scrim,#cg path{transition:none}}
+@media (min-width:700px){.tab:not(#t-map){max-width:640px;margin:0 auto}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="16" cy="16" r="13"/><ellipse cx="16" cy="16" rx="6" ry="13"/><path d="M3.5 12h25M3.5 20h25"/></svg>
+    <h1>Our Atlas</h1>
+    <button class="me" id="meBtn" aria-label="Family and profile">·</button>
+  </div>
+  <div class="seg" id="seg" role="group" aria-label="Whose map"></div>
+</header>
+<main id="main">
+  <section class="tab" id="t-map">
+    <div id="mapWrap"><svg id="mapSvg" role="img" aria-label="World map of visited countries"></svg></div>
+    <div class="float" style="top:12px;left:12px;right:12px;justify-content:space-between">
+      <span class="pill" id="mapStat">Loading map…</span>
+      <span style="display:flex;gap:8px">
+        <button class="pill" id="wishTog" aria-pressed="true">♡ Wishlist</button>
+      </span>
+    </div>
+    <div class="float" style="top:60px;right:12px;flex-direction:column;align-items:flex-end">
+      <button class="pill" id="fitMine">Mine</button>
+      <button class="pill" id="fitWorld">World</button>
+    </div>
+    <div class="legend" id="legend"></div>
+    <button class="fab float" id="fab" style="right:16px;bottom:16px" aria-label="Add countries">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+  </section>
+  <section class="tab" id="t-passport" hidden></section>
+  <section class="tab" id="t-countries" hidden>
+    <div class="listHead">
+      <input id="q" type="search" placeholder="Search countries & territories" autocomplete="off" aria-label="Search countries">
+      <div class="chips" id="fchips" style="margin-top:10px"></div>
+      <div class="chips" id="kchips"></div>
+    </div>
+    <div id="list"></div>
+  </section>
+  <section class="tab" id="t-trips" hidden></section>
+  <section class="tab" id="t-family" hidden></section>
+</main>
+<nav class="tabs" id="tabs">
+  <button data-tab="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg>Map</button>
+  <button data-tab="passport"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="2.5" width="14" height="19" rx="2"/><circle cx="12" cy="10" r="3.6"/><path d="M8.4 10h7.2M12 6.4c-1.4 1.6-1.4 5.6 0 7.2M12 6.4c1.4 1.6 1.4 5.6 0 7.2M9 17h6"/></svg>Passport</button>
+  <button data-tab="countries"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 21V4M5 4h11l-2 3.5L16 11H5"/></svg>Countries</button>
+  <button data-tab="trips"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V4.5h6V7M3 12.5h18"/></svg>Trips</button>
+  <button data-tab="family"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.6"/><path d="M3 19.5c.6-3.6 3-5.5 6-5.5s5.4 1.9 6 5.5M15.5 14.2c2.6-.3 4.8 1.3 5.5 4.8"/></svg>Family</button>
+</nav>
+<div id="auth" hidden>
+  <div class="authbox">
+    <svg width="64" height="64" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="16" cy="16" r="13"/><ellipse cx="16" cy="16" rx="6" ry="13"/><path d="M3.5 12h25M3.5 20h25"/><circle cx="11" cy="11" r="1.8" fill="#B0432C" stroke="none"/><circle cx="20" cy="14" r="1.8" fill="#3C6E71" stroke="none"/><circle cx="15" cy="21" r="1.8" fill="#B8873D" stroke="none"/></svg>
+    <h1>Our Atlas</h1>
+    <div class="muted">Open the private family link you were sent, or paste it here.</div>
+    <label>Family link<input id="aLink" type="url" autocomplete="off" placeholder="https://…#k=…"></label>
+    <div class="err" id="aErr" role="alert"></div>
+    <button class="btn" id="aGo">Open atlas</button>
+    <button class="link" id="aNew" style="margin-top:8px">Start a new family atlas</button>
+  </div>
+</div>
+<div id="scrim"></div>
+<div id="sheet" role="dialog" aria-modal="true"></div>
+<div id="toast" role="status"></div>
+<script src="lib.js"></script>
+<script type="module">
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+const flag=c=>c.length===2?String.fromCodePoint(...[...c].map(ch=>127397+ch.charCodeAt(0))):"🏳";
+const GOLD="#B8873D",MIX="#8A6A5C";
+const PAL=["#B0432C","#3C6E71","#B8873D","#7A4E6E","#6B7A3A","#4B5468"];
+const CONT={EU:"Europe",AS:"Asia",AF:"Africa",NA:"N. America",SA:"S. America",OC:"Oceania",AN:"Antarctica"};
+const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const S={tab:"map",view:LS.get("atlas-view"),col:{travelers:new Map(),marks:new Map(),trips:new Map(),notes:new Map()},
+  uid:null,me:null,canWrite:true,mode:"loading",slow:false,filter:"all",cont:"",q:"",showWish:true,sheet:null,draft:null,db:null};
+let C=[],CB={},CITIES=null,citiesP=null,K=1,K0=1,MH=507,proj,gp,zm,svgSel;
+const ICON={flag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 3.5L16 11H5"/></svg>',
+  heart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/></svg>',
+  x:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>'};
+
+/* ---------- data helpers ---------- */
+const T=()=>[...S.col.travelers.values()].sort((a,b)=>(a.order||0)-(b.order||0)||String(a.name).localeCompare(b.name));
+const tById=id=>S.col.travelers.get(id);
+const tCol=id=>{const c=tById(id)?.color;return /^#[0-9a-f]{6}$/i.test(c||"")?c:"#4B5468"};
+const tName=id=>tById(id)?.name||"Someone";
+const mk=(t,c)=>S.col.marks.get(t+"__"+c);
+const viewIds=()=>S.view==="all"?T().map(t=>t.id):(tById(S.view)?[S.view]:[]);
+const targets=viewIds;
+function stat(c,ids=viewIds()){const v=ids.filter(t=>mk(t,c)?.v),w=ids.filter(t=>mk(t,c)?.w);return{v,w,ids}}
+function colorOf(st){if(!st.v.length)return null;if(st.ids.length>1&&st.v.length===st.ids.length)return GOLD;if(st.v.length===1)return tCol(st.v[0]);return MIX}
+function fillOf(c){const st=stat(c);const col=colorOf(st);if(col)return col;if(st.w.length&&S.showWish)return"url(#hatch)";return null}
+function computeStats(ids=viewIds()){
+  const vis=C.filter(x=>stat(x.c,ids).v.length),un=vis.filter(x=>x.u),ter=vis.filter(x=>!x.u);
+  const wish=C.filter(x=>{const s=stat(x.c,ids);return s.w.length&&!s.v.length});
+  const cities=new Set();for(const t of ids)for(const x of C){const m=mk(t,x.c);if(m?.ct)for(const ct of m.ct)cities.add(x.c+"|"+ct.n)}
+  const byK={};for(const x of C){if(!x.u)continue;const k=byK[x.k]||(byK[x.k]={n:0,v:0});k.n++;if(stat(x.c,ids).v.length)k.v++}
+  byK.AN={n:1,v:stat("AQ",ids).v.length?1:0};
+  return{vis,un,ter,wish,cities:cities.size,byK}
+}
+
+/* ---------- writes ---------- */
+const Q=new Map();
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),2200)}
+function put(path,fn){
+  if(!S.canWrite){toast("Can't save right now");return Promise.resolve()}
+  const [col,id]=path.split("/");
+  const run=async()=>{
+    const data=fn();if(data===undefined)return;
+    const m=S.col[col];if(data===null)m.delete(id);else m.set(id,{...data,id});render();
+    if(S.mode==="cloud"){const F=S.fs,r=F.doc(S.db,S.coll,col+":"+id);if(data===null)await F.deleteDoc(r);else{const o={...data,_c:col};delete o.id;await F.setDoc(r,o)}}
+    else{const st=LS.get("atlas-local")||{};st[col]=st[col]||{};if(data===null)delete st[col][id];else st[col][id]=data;LS.set("atlas-local",st)}
+  };
+  const p=(Q.get(path)||Promise.resolve()).then(run).catch(e=>{
+    if(e&&(e.code==="permission-denied"||e.code==="invalid_argument")){S.canWrite=false;render();toast("Saving was refused — check the family link")}
+    else if(e&&e.code==="resource-exhausted")toast("Daily free limit reached — try again tomorrow");
+    else toast("Couldn't save — check your connection")});
+  Q.set(path,p);return p
+}
+function patchMark(t,c,f){return put("marks/"+t+"__"+c,()=>{
+  const o=mk(t,c),n=o?structuredClone(o):{t,c,v:false,w:false,y:[],ct:[]};n.y=n.y||[];n.ct=n.ct||[];
+  f(n);n.at=Date.now();n.by=S.me||"";
+  if(!n.v&&!n.w&&!n.y.length&&!n.ct.length)return o?null:undefined;return n})}
+function toggleVisit(c){const ts=targets();if(!ts.length)return needTraveler();const all=ts.every(t=>mk(t,c)?.v);
+  ts.forEach(t=>patchMark(t,c,n=>{n.v=!all;if(!all)n.w=false;else{n.y=[];n.ct=[]}}));toast((all?"Removed ":"Added ")+CB[c].n)}
+function toggleWish(c){const ts=targets();if(!ts.length)return needTraveler();const all=ts.every(t=>mk(t,c)?.w);ts.forEach(t=>patchMark(t,c,n=>{n.w=!all}))}
+function needTraveler(){toast("Add a traveler first");go("family")}
+
+/* ---------- map ---------- */
+function buildMap(world){
+  proj=L.geoRobinson();proj.fitWidth(1000,{type:"Sphere"});gp=L.geoPath(proj);MH=gp.bounds({type:"Sphere"})[1][1];
+  const feats=L.feature(world,world.objects.countries).features;const area={},main={};
+  let paths="";
+  for(const f of feats){const d=gp(f);if(!d)continue;const c=f.id;paths+=c?`<path d="${d}" data-c="${c}"/>`:`<path d="${d}"/>`;
+    if(!c)continue;area[c]=(area[c]||0)+gp.area(f);
+    let g=f.geometry;if(g.type==="MultiPolygon"){let best=null,ba=-1;for(const p of g.coordinates){const pf={type:"Polygon",coordinates:p};const a=L.geoArea(pf);if(a>ba){ba=a;best=pf}}g=best}
+    const b=gp.bounds(g);main[c]=main[c]?[[Math.min(main[c][0][0],b[0][0]),Math.min(main[c][0][1],b[0][1])],[Math.max(main[c][1][0],b[1][0]),Math.max(main[c][1][1],b[1][1])]]:b}
+  S.bounds=main;
+  S.dots=C.filter(x=>!area[x.c]||area[x.c]<6).map(x=>{const p=x.p?proj(x.p):null;return p?{c:x.c,x:p[0],y:p[1]}:null}).filter(Boolean);
+  for(const d of S.dots)if(!S.bounds[d.c])S.bounds[d.c]=[[d.x-2,d.y-2],[d.x+2,d.y+2]];
+  const defs=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)"><rect width="5" height="5" fill="var(--land)"/><line x1="0" y1="0" x2="0" y2="5" stroke="var(--hatch)" stroke-width="2.2"/></pattern></defs>`;
+  const sph=gp({type:"Sphere"}),gr=gp(L.geoGraticule10());
+  $("#mapSvg").innerHTML=defs+`<g id="zl"><path class="sphere" d="${sph}"/><path class="grat" d="${gr}"/><g id="cg">${paths}</g><g id="dg"></g><g id="ctg"></g></g>`;
+  S.passMap=`<svg viewBox="0 18 1000 425" aria-label="Passport map">${defs.replace('id="hatch"','id="hatch2"')}<path class="sphere" d="${sph}"/><g id="pg">${paths}</g><g id="pdg"></g></svg>`;
+  svgSel=L.select("#mapSvg");const zl=$("#zl");
+  zm=L.zoom().on("zoom",e=>{zl.setAttribute("transform",e.transform);K=e.transform.k;sizeDots()});
+  svgSel.call(zm).on("dblclick.zoom",null);
+  $("#mapSvg").addEventListener("click",e=>{const el=e.target.closest("[data-c]");if(el)openCountry(el.dataset.c)});
+  const ro=new ResizeObserver(()=>{const r=$("#mapWrap").getBoundingClientRect();if(!r.width)return;K0=r.width/1000;
+    zm.scaleExtent([Math.min(K0,r.height/MH)*.9,K0*60]).translateExtent([[-600,-500],[1600,MH+500]]);if(!S.fitted){S.fitted=true;fitMine()}});
+  ro.observe($("#mapWrap"));
+}
+function fitTo(b){const r=$("#mapWrap").getBoundingClientRect();if(!r.width)return;const pad=40,W=r.width,H=r.height;
+  let k=Math.min((W-2*pad)/Math.max(b[1][0]-b[0][0],1),(H-2*pad-60)/Math.max(b[1][1]-b[0][1],1));k=Math.max(Math.min(k,K0*14),Math.min(K0,H/MH)*.9);
+  const t=L.zoomIdentity.translate(W/2-k*(b[0][0]+b[1][0])/2,H/2+20-k*(b[0][1]+b[1][1])/2).scale(k);svgSel.call(zm.transform,t)}
+function fitWorld(){fitTo([[0,0],[1000,MH*.88]])}
+function fitMine(){const cs=C.filter(x=>stat(x.c).v.length&&S.bounds?.[x.c]).map(x=>S.bounds[x.c]);if(!cs.length)return fitWorld();
+  fitTo([[Math.min(...cs.map(b=>b[0][0])),Math.min(...cs.map(b=>b[0][1]))],[Math.max(...cs.map(b=>b[1][0])),Math.max(...cs.map(b=>b[1][1]))]])}
+function sizeDots(){for(const d of $$("#dg circle"))d.setAttribute("r",5/K);for(const d of $$("#ctg circle"))d.setAttribute("r",3.6/K)}
+function paintMap(){
+  if(!proj)return;
+  for(const p of $$("#cg path[data-c],#pg path[data-c]")){const f=fillOf(p.dataset.c);p.style.fill=f?(f==="url(#hatch)"&&p.closest("#pg")?"url(#hatch2)":f):""}
+  const dots=S.dots.map(d=>{const f=fillOf(d.c);return f?`<circle class="mdot" data-c="${d.c}" cx="${d.x}" cy="${d.y}" r="${5/K}" fill="${f}"/>`:""}).join("");
+  $("#dg").innerHTML=dots;const pd=$("#pdg");if(pd)pd.innerHTML=dots.replace(/r="[^"]*"/g,'r="4"').replaceAll("url(#hatch)","url(#hatch2)");
+  const ids=viewIds(),cm=new Map();
+  for(const t of ids)for(const x of C){const m=mk(t,x.c);if(!m?.ct)continue;for(const ct of m.ct){if(typeof ct.la!=="number")continue;const k=x.c+"|"+ct.n;const e=cm.get(k)||{ct,c:x.c,v:[]};e.v.push(t);cm.set(k,e)}}
+  $("#ctg").innerHTML=[...cm.values()].map(e=>{const p=proj([e.ct.lo,e.ct.la]);if(!p)return"";const col=colorOf({v:e.v,ids})||GOLD;
+    return`<circle class="cdot" data-c="${e.c}" cx="${p[0]}" cy="${p[1]}" r="${3.6/K}" fill="${col}"><title>${esc(e.ct.n)}</title></circle>`}).join("");
+}
+
+/* ---------- rendering ---------- */
+function renderSeg(){const ts=T();let h=ts.map(t=>`<button data-view="${esc(t.id)}" aria-pressed="${S.view===t.id}"><span class="dot" style="background:${tCol(t.id)}"></span>${esc(t.name)}${t.id===S.me?" (me)":""}</button>`).join("");
+  if(ts.length>1)h+=`<button data-view="all" aria-pressed="${S.view==="all"}"><span class="dot" style="background:${GOLD}"></span>Together</button>`;
+  $("#seg").innerHTML=h||`<button aria-pressed="true">${S.mode==="loading"?"Loading your atlas…":"Add your family to begin"}</button>`;
+  const me=tById(S.me);if(me)$("#meBtn").textContent=String(me.name).slice(0,1).toUpperCase();else $("#meBtn").innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c.9-4 3.9-6 7.5-6s6.6 2 7.5 6"/></svg>';$("#meBtn").style.background=me?tCol(me.id):""}
+function legendHTML(){const ids=viewIds();let h="";
+  if(ids.length>1){h+=`<span><i class="swatch" style="background:${GOLD}"></i>${ids.length===2?"Both of us":"All of us"}</span>`;ids.forEach(t=>h+=`<span><i class="swatch" style="background:${tCol(t)}"></i>Only ${esc(tName(t))}</span>`);if(ids.length>2)h+=`<span><i class="swatch" style="background:${MIX}"></i>Some of us</span>`}
+  else if(ids.length)h+=`<span><i class="swatch" style="background:${tCol(ids[0])}"></i>Visited</span>`;
+  if(S.showWish)h+=`<span><i class="swatch" style="background:repeating-linear-gradient(45deg,var(--hatch) 0 2px,var(--land) 2px 5px)"></i>Wishlist</span>`;return h}
+function renderMapUI(st){$("#mapStat").innerHTML=`<b class="serif" style="font-size:17px">${st.un.length}</b>&nbsp;countries · <span class="mono">${Math.round(st.un.length/195*100)}%</span>`;
+  $("#legend").innerHTML=legendHTML();$("#wishTog").setAttribute("aria-pressed",S.showWish)}
+function banner(){let h="";if(S.mode==="local")h+=`<div class="banner">Demo mode — Firebase isn't set up yet, so changes stay on this device only.</div>`;
+  if(S.slow)h+=`<div class="banner">Can't reach the saved atlas yet — what you see may be out of date.</div>`;
+  if(!S.canWrite)h+=`<div class="banner">This atlas can't be saved right now — check the family link.</div>`;return h}
+function renderPassport(st){
+  const ids=viewIds(),n=st.un.length,pct=Math.round(n/195*100),col=ids.length>1?GOLD:(ids[0]?tCol(ids[0]):GOLD);
+  const who=ids.length>1?(ids.length===2?"Together — at least one of us":"Together"):(ids[0]?esc(tName(ids[0])):"");
+  const nextM=[5,10,25,50,75,100,150,195].find(m=>m>n);
+  let h=banner()+`<div class="card hero"><h2>${who}<small>${st.cities} cities</small></h2>${S.passMap||""}
+   <div class="big"><div><b style="color:${col}">${n}<small> / 195</small></b><span>countries</span></div><div><b style="color:${col}">${pct}<small>%</small></b><span>of the world</span></div></div>
+   <div class="meter"><i style="width:${Math.max(pct,1)}%;background:${col}"></i></div>
+   <div class="muted" style="text-align:center">Based on 195 UN countries${st.ter.length?` · plus ${st.ter.length} territor${st.ter.length>1?"ies":"y"}`:""}${nextM?` · ${nextM-n} to go until ${nextM}`:""}</div></div>`;
+  h+=`<div class="card"><h2>Continents<small>${Object.entries(st.byK).filter(([k,v])=>v.v).length} of 7</small></h2>`+
+    ["EU","AS","AF","NA","SA","OC","AN"].map(k=>{const v=st.byK[k]||{n:0,v:0},p=v.n?Math.round(v.v/v.n*100):0;
+    return`<div class="crow"><span>${CONT[k]}</span><div class="meter"><i style="width:${p}%;background:${col};${p?"":"min-width:0"}"></i></div><span class="mono">${v.v}/${v.n}</span><span class="mono">${p}%</span></div>`}).join("")+`</div>`;
+  const ts=T();
+  if(ts.length>=2){const a=ts[0].id,b=ts[1].id,un=C.filter(x=>x.u);
+    const both=un.filter(x=>mk(a,x.c)?.v&&mk(b,x.c)?.v).length,oa=un.filter(x=>mk(a,x.c)?.v&&!mk(b,x.c)?.v).length,ob=un.filter(x=>!mk(a,x.c)?.v&&mk(b,x.c)?.v).length;
+    h+=`<div class="card venn"><h2 style="width:100%">Together &amp; apart</h2>
+    <svg viewBox="0 0 340 190" role="img" aria-label="Countries visited together and separately">
+      <circle cx="122" cy="95" r="84" fill="${tCol(a)}" fill-opacity=".22" stroke="${tCol(a)}" stroke-width="2"/>
+      <circle cx="218" cy="95" r="84" fill="${tCol(b)}" fill-opacity=".22" stroke="${tCol(b)}" stroke-width="2"/>
+      <text x="82" y="104" text-anchor="middle" class="vlab" fill="${tCol(a)}">${oa}</text>
+      <text x="170" y="104" text-anchor="middle" class="vlab" fill="${GOLD}">${both}</text>
+      <text x="258" y="104" text-anchor="middle" class="vlab" fill="${tCol(b)}">${ob}</text></svg>
+    <div class="muted" style="display:flex;justify-content:space-between;width:100%;max-width:340px"><span>Only ${esc(tName(a))}</span><span>Both</span><span>Only ${esc(tName(b))}</span></div></div>`}
+  const yr={};for(const x of C){let f=null;for(const t of ids){const y=mk(t,x.c)?.y;if(y&&y.length){const m=Math.min(...y);f=f===null?m:Math.min(f,m)}}if(f)yr[f]=(yr[f]||0)+1}
+  const ys=Object.keys(yr).map(Number).sort();
+  if(ys.length){const mx=Math.max(...Object.values(yr));const list=ys.slice(-12);
+    h+=`<div class="card"><h2>New countries by year</h2><div class="years">${list.map(y=>`<div><span class="mono">${yr[y]}</span><i style="height:${yr[y]/mx*80}%"></i><span class="mono">'${String(y).slice(2)}</span></div>`).join("")}</div></div>`}
+  h+=`<div class="card"><h2>Wishlist<small>${st.wish.length}</small></h2>${st.wish.length?`<div class="flags">${st.wish.map(x=>`<button class="chip" data-open="${x.c}">${flag(x.c)} ${esc(x.n)}</button>`).join("")}</div>`:`<div class="muted">Tap ♡ on any country to add it here.</div>`}</div>`;
+  h+=`<div class="card"><h2>Countries<small>${st.vis.length}</small></h2>${st.vis.length?`<div class="flags">${st.vis.map(x=>`<button class="chip" data-open="${x.c}">${flag(x.c)} ${esc(x.n)}</button>`).join("")}</div>`:`<div class="empty"><span class="serif">Your atlas is blank</span>Add the countries you've been to.<br><br><button class="btn" data-go="countries">Add countries</button></div>`}</div>`;
+  $("#t-passport").innerHTML=h;
+}
+function renderList(){
+  const ids=viewIds(),q=norm(S.q.trim());
+  let f=[["all","All"],["v","Been"],["w","Wishlist"],["n","Not yet"]];
+  if(ids.length===2)f.splice(2,0,["both","Both"],["o0","Only "+tName(ids[0])],["o1","Only "+tName(ids[1])]);
+  $("#fchips").innerHTML=f.map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${S.filter===k}">${esc(l)}</button>`).join("");
+  $("#kchips").innerHTML=[["","All continents"],...Object.entries(CONT)].map(([k,l])=>`<button class="chip" data-k="${k}" aria-pressed="${S.cont===k}">${l}</button>`).join("");
+  const rows=C.filter(x=>{if(S.cont&&x.k!==S.cont)return false;if(q&&!norm(x.n).includes(q)&&x.c.toLowerCase()!==q)return false;const s=stat(x.c,ids);
+    switch(S.filter){case"v":return s.v.length;case"w":return s.w.length;case"n":return!s.v.length;case"both":return s.v.length===2;case"o0":return s.v.length===1&&s.v[0]===ids[0];case"o1":return s.v.length===1&&s.v[0]===ids[1];default:return true}});
+  const dis=S.canWrite&&ids.length?"":"disabled";
+  $("#list").innerHTML=banner()+(rows.length?rows.map(x=>{const s=stat(x.c,ids),allV=ids.length&&s.v.length===ids.length,allW=ids.length&&s.w.length===ids.length;
+    const dots=T().filter(t=>mk(t.id,x.c)?.v).map(t=>`<i class="dot" style="background:${tCol(t.id)};width:8px;height:8px"></i>`).join("");
+    return`<div class="row" data-open="${x.c}"><span class="fl">${flag(x.c)}</span><span class="rn"><b>${esc(x.n)}</b><small>${CONT[x.k]||""}${x.u?"":" · territory"} ${dots}</small></span>
+    <button class="tb" data-visit="${x.c}" aria-pressed="${!!allV}" aria-label="Been to ${esc(x.n)}" ${dis}>${ICON.flag}</button>
+    <button class="tb h" data-wish="${x.c}" aria-pressed="${!!allW}" aria-label="Wishlist ${esc(x.n)}" ${dis}>${ICON.heart}</button></div>`}).join(""):`<div class="empty">No countries match.</div>`);
+}
+function renderTrips(){
+  const trips=[...S.col.trips.values()].sort((a,b)=>String(b.start||"").localeCompare(String(a.start||"")));
+  let h=banner()+`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px"><h2 class="serif" style="margin:0;font-size:28px;font-weight:600">Trips</h2><button class="btn" data-newtrip ${S.canWrite&&T().length?"":"disabled"}>+ New trip</button></div>`;
+  h+=trips.length?trips.map(tr=>`<div class="card trip" data-trip="${esc(tr.id)}"><h3>${esc(tr.title||"Untitled trip")}</h3>
+    <div class="muted mono">${fmtRange(tr.start,tr.end)}</div>
+    <div style="font-size:24px;margin:8px 0 4px">${(tr.cs||[]).filter(c=>CB[c]).map(flag).join(" ")}</div>
+    <div class="muted" style="display:flex;gap:10px;flex-wrap:wrap">${(tr.who||[]).filter(tById).map(t=>`<span style="display:flex;align-items:center;gap:5px"><i class="dot" style="background:${tCol(t)}"></i>${esc(tName(t))}</span>`).join("")}${(tr.ct||[]).length?`<span>· ${(tr.ct||[]).map(c=>esc(c.n)).join(", ")}</span>`:""}</div></div>`).join("")
+    :`<div class="card empty"><span class="serif">No trips yet</span>Log a trip — its countries and cities are stamped on everyone who went.</div>`;
+  $("#t-trips").innerHTML=h;
+}
+function fmtRange(a,b){const f=d=>{if(!d)return"";const x=new Date(d+"T12:00");return isNaN(x)?"":x.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})};return a?(b&&b!==a?f(a)+" – "+f(b):f(a)):"No dates"}
+function renderFamily(){
+  const ts=T();let h=banner()+`<h2 class="serif" style="margin:0 0 14px;font-size:28px;font-weight:600">Family</h2>`;
+  h+=ts.map(t=>{const st=computeStats([t.id]);return`<div class="card"><div class="fam"><span class="av" style="background:${tCol(t.id)}">${esc(String(t.name).slice(0,1).toUpperCase())}</span>
+    <div style="flex:1"><b class="serif" style="font-size:20px">${esc(t.name)}</b><div class="muted">${st.un.length} countries · ${st.cities} cities · ${st.wish.length} on wishlist</div></div></div>
+    <div class="inl" style="margin-top:12px;flex-wrap:wrap">${t.id===S.me?`<span class="chip" aria-pressed="true">This is you</span>`:`<button class="btn ghost" data-iam="${esc(t.id)}" ${S.canWrite?"":"disabled"}>This is me</button>`}<button class="btn ghost" data-edit="${esc(t.id)}" ${S.canWrite?"":"disabled"}>Edit</button></div></div>`}).join("");
+  h+=`<div class="card"><h2>Add a family member</h2><div class="inl"><input id="newName" placeholder="Name" autocomplete="off" maxlength="24"><button class="btn" data-addt ${S.canWrite?"":"disabled"}>Add</button></div></div>`;
+  h+=`<div class="card"><h2>Add a phone</h2><ol class="steps">
+    <li>Send the family link to the phone (WhatsApp works).</li>
+    <li>Open it in <b>Safari</b>, tap Share → <b>Add to Home Screen</b>.</li>
+    <li>Open Our Atlas from the icon, go to <b>Family</b> and tap <b>This is me</b>.</li></ol>
+    ${S.code?`<button class="btn" data-copylink style="width:100%">Copy family link</button>`:""}
+    <div class="muted" style="margin-top:10px">The link is the key to your atlas — share it only with family. Everything syncs live between phones and works offline.</div></div>`;
+  h+=`<div class="card"><h2>Your data</h2><div class="muted" style="margin-bottom:10px">${S.mode==="cloud"?"Synced to the family atlas — and kept on this phone for offline use.":S.mode==="local"?"Saved on this device only (demo mode).":"Connecting…"}</div><div class="inl" style="flex-wrap:wrap"><button class="btn ghost" data-export>Copy all data (JSON)</button></div></div>`;
+  $("#t-family").innerHTML=h;
+}
+function render(){
+  if(!C.length)return;
+  settle();renderSeg();const st=computeStats();renderMapUI(st);
+  if(S.tab==="passport")renderPassport(st);if(S.tab==="countries")renderList();if(S.tab==="trips")renderTrips();if(S.tab==="family")renderFamily();
+  paintMap();
+  if(S.sheet?.type==="country")updateCountry();
+  $$("#tabs button").forEach(b=>{if(b.dataset.tab===S.tab)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+}
+function go(tab){if(!["map","passport","countries","trips","family"].includes(tab))tab="map";S.tab=tab;$$(".tab").forEach(s=>s.hidden=s.id!=="t-"+tab);
+  const h="#"+tab+(S.code?"&k="+S.code:"");if(location.hash!==h)history.replaceState(null,"",h);$("#main").scrollTop=0;render()}
+
+/* ---------- sheets ---------- */
+function openSheet(html){$("#sheet").innerHTML=`<div class="grab"></div>`+html;$("#sheet").classList.add("on");$("#scrim").classList.add("on");$("#sheet").scrollTop=0}
+function closeSheet(){$("#sheet").classList.remove("on");$("#scrim").classList.remove("on");S.sheet=null;S.draft=null}
+function loadCities(){return citiesP||(citiesP=fetch("cities.json").then(r=>r.json()).then(a=>{CITIES=a.map(r=>({n:r[0],c:r[1],la:r[2],lo:r[3],p:r[4],k:norm(r[0])}));return CITIES}).catch(()=>{citiesP=null;return[]}))}
+function searchCities(q,cc,lim=8){if(!CITIES||!q)return[];const k=norm(q);const a=[],b=[];for(const c of CITIES){if(cc&&c.c!==cc)continue;if(c.k.startsWith(k))a.push(c);else if(k.length>2&&c.k.includes(k))b.push(c);if(a.length>=lim)break}return a.concat(b).slice(0,lim)}
+function openCountry(c){const x=CB[c];if(!x)return;S.sheet={type:"country",c};loadCities();
+  openSheet(`<div class="shead"><span class="fl">${flag(c)}</span><div><h2>${esc(x.n)}</h2><div class="muted">${CONT[x.k]||""}${x.u?"":" · territory"}</div></div><button class="close" data-close aria-label="Close">${ICON.x}</button></div>
+  <div id="csWho"></div>
+  <div class="sec">Add a visit year</div><div class="inl"><input id="yIn" type="number" inputmode="numeric" min="1950" max="2100" placeholder="${new Date().getFullYear()}"><button class="btn" data-addyear>Add</button></div>
+  <div class="sec">Cities</div><div id="csCities"></div>
+  <input id="cIn" type="search" placeholder="Add a city in ${esc(x.n)}" autocomplete="off" style="margin-top:6px"><div class="res" id="cRes"></div>
+  <div class="sec">Notes</div><textarea id="nIn" placeholder="Favourite places, tips, memories…"></textarea>
+  <div id="csTrips"></div>`);updateCountry()}
+function updateCountry(){const c=S.sheet.c,ts=T(),dis=S.canWrite?"":"disabled";
+  $("#csWho").innerHTML=ts.length?ts.map(t=>{const m=mk(t.id,c),col=tCol(t.id);return`<div class="who"><span class="nm"><i class="dot" style="background:${col}"></i>${esc(t.name)}</span>
+    <button class="tog" data-tv="${esc(t.id)}" aria-pressed="${!!m?.v}" style="${m?.v?`background:${col}`:""}" ${dis}>${ICON.flag.replace("<svg",'<svg width="17" height="17"')}${m?.v?"Been":"Not yet"}</button>
+    <button class="tog" data-tw="${esc(t.id)}" aria-pressed="${!!m?.w}" style="${m?.w?"background:var(--terracotta)":""}" ${dis}>${ICON.heart.replace("<svg",'<svg width="17" height="17"')}Wish</button>
+    ${m?.y?.length?`<div class="yrs">${m.y.map(y=>`<button class="chip mono" data-ry="${esc(t.id)}" data-y="${y}" ${dis}>${y}<span class="x">×</span></button>`).join("")}</div>`:""}</div>`}).join(""):`<div class="muted">Add a family member first.</div>`;
+  const cm=new Map();for(const t of ts){for(const ct of mk(t.id,c)?.ct||[]){const e=cm.get(ct.n)||{ct,v:[]};e.v.push(t.id);cm.set(ct.n,e)}}
+  $("#csCities").innerHTML=cm.size?[...cm.values()].map(e=>`<div class="city"><b>${esc(e.ct.n)}</b>${ts.map(t=>{const on=e.v.includes(t.id);return`<button class="mini" data-ctog="${esc(t.id)}" data-n="${esc(e.ct.n)}" aria-pressed="${on}" style="${on?`background:${tCol(t.id)}`:""}" aria-label="${esc(t.name)}" ${dis}>${esc(String(t.name).slice(0,1))}</button>`}).join("")}<button class="mini" data-cdel="${esc(e.ct.n)}" aria-label="Remove city" ${dis}>×</button></div>`).join(""):`<div class="muted">No cities yet.</div>`;
+  const nt=S.col.notes.get(c)?.text||"";const ni=$("#nIn");if(ni&&document.activeElement!==ni)ni.value=nt;
+  const trips=[...S.col.trips.values()].filter(tr=>(tr.cs||[]).includes(c));
+  $("#csTrips").innerHTML=trips.length?`<div class="sec">Trips</div>`+trips.map(tr=>`<button class="chip" data-trip="${esc(tr.id)}" style="margin:0 6px 6px 0">${esc(tr.title||"Trip")} · ${fmtRange(tr.start,tr.end)}</button>`).join(""):"";
+}
+function addCityTo(c,city){const ts=targets();if(!ts.length)return needTraveler();const o={n:city.n};if(typeof city.la==="number"){o.la=city.la;o.lo=city.lo}
+  ts.forEach(t=>patchMark(t,c,n=>{n.v=true;n.w=false;if(!n.ct.some(x=>x.n===o.n))n.ct.push(o)}));toast("Added "+city.n)}
+/* trip editor */
+function openTrip(id){const tr=id?S.col.trips.get(id):null;const today=new Date().toISOString().slice(0,10);
+  S.draft=tr?structuredClone(tr):{id:"t"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),title:"",start:today,end:"",who:viewIds(),cs:[],ct:[],note:""};
+  S.draft.cs=S.draft.cs||[];S.draft.ct=S.draft.ct||[];S.draft.who=S.draft.who||[];S.sheet={type:"trip",isNew:!tr};loadCities();
+  const d=S.draft;
+  openSheet(`<div class="shead"><h2>${tr?"Edit trip":"New trip"}</h2><button class="close" data-close aria-label="Close">${ICON.x}</button></div>
+   <input id="trT" placeholder="Trip name, e.g. Zurich & Alsace" value="${esc(d.title)}" maxlength="60">
+   <div class="inl" style="margin-top:10px"><label style="flex:1" class="muted">From<input id="trS" type="date" value="${esc(d.start)}"></label><label style="flex:1" class="muted">To<input id="trE" type="date" value="${esc(d.end)}"></label></div>
+   <div class="sec">Who went</div><div class="chips" id="trWho"></div>
+   <div class="sec">Places</div><div class="flags" id="trPlaces"></div>
+   <input id="trQ" type="search" placeholder="Add a country or city" autocomplete="off" style="margin-top:10px"><div class="res" id="trRes"></div>
+   <div class="sec">Notes</div><textarea id="trN" placeholder="Hotel, highlights…">${esc(d.note)}</textarea>
+   <div class="inl" style="margin-top:18px"><button class="btn" style="flex:1" data-savetrip>Save trip</button>${tr?`<button class="btn danger" data-deltrip>Delete</button>`:""}</div>
+   <div class="muted" style="margin-top:10px">Saving stamps these countries and cities on everyone who went.</div>`);updateDraft()}
+function updateDraft(){const d=S.draft;if(!d)return;
+  $("#trWho").innerHTML=T().map(t=>{const on=d.who.includes(t.id);return`<button class="chip" data-dwho="${esc(t.id)}" aria-pressed="${on}" style="${on?`background:${tCol(t.id)};color:#fff`:""}">${esc(t.name)}</button>`}).join("");
+  $("#trPlaces").innerHTML=(d.cs.length||d.ct.length)?d.cs.filter(c=>CB[c]).map(c=>`<button class="chip" data-dcs="${c}">${flag(c)} ${esc(CB[c].n)}<span class="x">×</span></button>`).join("")+d.ct.map((ct,i)=>`<button class="chip" data-dct="${i}">${flag(ct.c)} ${esc(ct.n)}<span class="x">×</span></button>`).join(""):`<span class="muted">Search below to add countries and cities.</span>`}
+function tripResults(q){const k=norm(q.trim());if(!k){$("#trRes").innerHTML="";return}
+  const cs=C.filter(x=>norm(x.n).includes(k)).slice(0,4),ct=searchCities(q.trim(),null,8);
+  $("#trRes").innerHTML=cs.map(x=>`<button data-pc="${x.c}"><span class="fl" style="font-size:22px;width:28px">${flag(x.c)}</span>${esc(x.n)}<small>country</small></button>`).join("")+
+    ct.map((c,i)=>`<button data-pct="${i}"><span class="fl" style="font-size:22px;width:28px">${flag(c.c)}</span>${esc(c.n)}<small>${esc(CB[c.c]?.n||c.c)}</small></button>`).join("");tripResults.last=ct}
+function saveTrip(){const d=S.draft;d.title=$("#trT").value.trim();d.start=$("#trS").value;d.end=$("#trE").value;d.note=$("#trN").value.trim();
+  if(!d.title&&!d.cs.length)return toast("Give the trip a name or a place");
+  const yr=d.start?+d.start.slice(0,4):null,data={title:d.title,start:d.start,end:d.end,who:d.who,cs:d.cs,ct:d.ct,note:d.note,at:Date.now(),by:S.me||""};
+  put("trips/"+d.id,()=>data);
+  for(const t of d.who)for(const c of d.cs){const cities=d.ct.filter(x=>x.c===c);
+    patchMark(t,c,n=>{n.v=true;n.w=false;if(yr&&!n.y.includes(yr)){n.y.push(yr);n.y.sort()}for(const x of cities)if(!n.ct.some(y=>y.n===x.n))n.ct.push({n:x.n,la:x.la,lo:x.lo})})}
+  closeSheet();toast("Trip saved")}
+function openEdit(id){const t=tById(id);if(!t)return;S.sheet={type:"edit",id,color:tCol(id)};
+  openSheet(`<div class="shead"><h2>Edit ${esc(t.name)}</h2><button class="close" data-close aria-label="Close">${ICON.x}</button></div>
+  <input id="edN" value="${esc(t.name)}" maxlength="24"><div class="sec">Colour on the map</div><div class="sw" id="edSw"></div>
+  <button class="btn" style="width:100%;margin-top:18px" data-saveedit>Save</button>`);drawSw()}
+function drawSw(){$("#edSw").innerHTML=PAL.map(c=>`<button data-sw="${c}" aria-pressed="${S.sheet.color===c}" style="background:${c}" aria-label="Colour ${c}"></button>`).join("")}
+
+/* ---------- events ---------- */
+document.addEventListener("click",e=>{const el=e.target.closest("button,[data-open],[data-trip]");if(!el)return;const D=el.dataset;
+  if(D.tab)return go(D.tab);
+  if(D.view){S.view=D.view;LS.set("atlas-view",S.view);render();if(S.tab==="map")fitMine();return}
+  if(D.visit)return toggleVisit(D.visit);if(D.wish)return toggleWish(D.wish);
+  if(D.f!==undefined&&el.closest("#fchips")){S.filter=D.f;return render()}
+  if(D.k!==undefined&&el.closest("#kchips")){S.cont=D.k;return render()}
+  if(D.go)return go(D.go);
+  if(D.close!==undefined)return closeSheet();
+  if(D.tv){const t=D.tv,c=S.sheet.c;return patchMark(t,c,n=>{n.v=!n.v;if(n.v)n.w=false;else{n.y=[];n.ct=[]}})}
+  if(D.tw)return patchMark(D.tw,S.sheet.c,n=>{n.w=!n.w});
+  if(D.ry)return patchMark(D.ry,S.sheet.c,n=>{n.y=n.y.filter(y=>y!==+D.y)});
+  if(D.addyear!==undefined){const y=+$("#yIn").value;if(!(y>=1950&&y<=2100))return toast("Enter a year like 2024");targets().forEach(t=>patchMark(t,S.sheet.c,n=>{n.v=true;n.w=false;if(!n.y.includes(y)){n.y.push(y);n.y.sort()}}));$("#yIn").value="";return}
+  if(D.ctog){const t=D.ctog,nm=D.n,c=S.sheet.c;const src=T().map(x=>mk(x.id,c)?.ct||[]).flat().find(x=>x.n===nm);
+    return patchMark(t,c,n=>{if(n.ct.some(x=>x.n===nm))n.ct=n.ct.filter(x=>x.n!==nm);else{n.v=true;n.ct.push(structuredClone(src||{n:nm}))}})}
+  if(D.cdel){const c=S.sheet.c;return T().forEach(t=>{if((mk(t.id,c)?.ct||[]).some(x=>x.n===D.cdel))patchMark(t.id,c,n=>{n.ct=n.ct.filter(x=>x.n!==D.cdel)})})}
+  if(D.city!==undefined){const r=$("#cRes")._r?.[+D.city];if(r)addCityTo(S.sheet.c,r);else{const v=$("#cIn").value.trim();if(v)addCityTo(S.sheet.c,{n:v})}$("#cIn").value="";$("#cRes").innerHTML="";return}
+  if(D.newtrip!==undefined)return openTrip();
+  if(D.trip){return openTrip(D.trip)}
+  if(D.dwho){const d=S.draft;d.who=d.who.includes(D.dwho)?d.who.filter(x=>x!==D.dwho):[...d.who,D.dwho];return updateDraft()}
+  if(D.dcs){const d=S.draft;d.cs=d.cs.filter(x=>x!==D.dcs);d.ct=d.ct.filter(x=>x.c!==D.dcs);return updateDraft()}
+  if(D.dct!==undefined){S.draft.ct.splice(+D.dct,1);return updateDraft()}
+  if(D.pc){const d=S.draft;if(!d.cs.includes(D.pc))d.cs.push(D.pc);$("#trQ").value="";$("#trRes").innerHTML="";return updateDraft()}
+  if(D.pct!==undefined){const c=tripResults.last[+D.pct],d=S.draft;if(c){if(!d.cs.includes(c.c))d.cs.push(c.c);if(!d.ct.some(x=>x.n===c.n&&x.c===c.c))d.ct.push({n:c.n,c:c.c,la:c.la,lo:c.lo})}$("#trQ").value="";$("#trRes").innerHTML="";return updateDraft()}
+  if(D.savetrip!==undefined)return saveTrip();
+  if(D.deltrip!==undefined){if(el.dataset.armed){put("trips/"+S.draft.id,()=>null);closeSheet();return toast("Trip deleted — countries stay marked")}el.dataset.armed="1";el.textContent="Tap again to delete";return}
+  if(D.iam){S.me=D.iam;S.view=D.iam;LS.set("atlas-me",D.iam);LS.set("atlas-view",S.view);render();return toast("Hi "+tName(D.iam)+" — this phone is yours")}
+  if(D.edit)return openEdit(D.edit);
+  if(D.sw){S.sheet.color=D.sw;return drawSw()}
+  if(D.saveedit!==undefined){const t=tById(S.sheet.id),nm=$("#edN").value.trim();if(!nm)return toast("Name can't be empty");put("travelers/"+t.id,()=>({...structuredClone(t),name:nm,color:S.sheet.color}));return closeSheet()}
+  if(D.addt!==undefined){const nm=$("#newName").value.trim();if(!nm)return toast("Type a name first");const ts=T();const used=new Set(ts.map(t=>t.color));
+    const id=(norm(nm).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"member")+"-"+Math.random().toString(36).slice(2,6);
+    put("travelers/"+id,()=>({name:nm,color:PAL.find(c=>!used.has(c))||PAL[ts.length%PAL.length],order:ts.length+1}));if(!S.view)S.view=id;return}
+  if(D.export!==undefined){const out={};for(const k in S.col)out[k]=Object.fromEntries(S.col[k]);navigator.clipboard?.writeText(JSON.stringify(out,null,1)).then(()=>toast("Copied")).catch(()=>toast("Copy isn't allowed here"));return}
+  if(D.copylink!==undefined){navigator.clipboard?.writeText(familyLink()).then(()=>toast("Family link copied")).catch(()=>toast(familyLink()));return}
+  if(D.open)return openCountry(D.open);
+});
+$("#scrim").addEventListener("click",closeSheet);
+$("#meBtn").addEventListener("click",()=>go("family"));
+$("#fab").addEventListener("click",()=>{go("countries");setTimeout(()=>$("#q").focus(),50)});
+$("#fitMine").addEventListener("click",fitMine);$("#fitWorld").addEventListener("click",fitWorld);
+$("#wishTog").addEventListener("click",()=>{S.showWish=!S.showWish;render()});
+$("#q").addEventListener("input",e=>{S.q=e.target.value;renderList()});
+document.addEventListener("input",async e=>{
+  if(e.target.id==="cIn"){const v=e.target.value.trim();await loadCities();const r=searchCities(v,S.sheet?.c,8);$("#cRes")._r=r;
+    $("#cRes").innerHTML=v?r.map((c,i)=>`<button data-city="${i}">${esc(c.n)}<small>${c.p>=1e6?(c.p/1e6).toFixed(1)+"M":Math.round(c.p/1e3)+"k"}</small></button>`).join("")+(r.some(c=>norm(c.n)===norm(v))?"":`<button data-city="x">Add “${esc(v)}”<small>custom</small></button>`):""}
+  if(e.target.id==="trQ"){await loadCities();tripResults(e.target.value)}
+});
+document.addEventListener("change",e=>{if(e.target.id==="nIn"&&S.sheet?.type==="country"){const c=S.sheet.c,v=e.target.value.trim();const o=S.col.notes.get(c)?.text||"";if(v!==o)put("notes/"+c,()=>v?{text:v,at:Date.now(),by:S.me||""}:(S.col.notes.has(c)?null:undefined))}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.sheet)closeSheet();if(e.key==="Enter"&&e.target.id==="yIn")$("[data-addyear]").click();if(e.key==="Enter"&&e.target.id==="newName")$("[data-addt]").click()});
+const hashTab=()=>location.hash.slice(1).split("&").find(p=>p&&!p.includes("="))||"map";
+window.addEventListener("hashchange",()=>go(hashTab()));
+
+/* ---------- boot ---------- */
+function setCol(name,snap){S.col[name]=new Map(snap.docs.map(d=>[d.id,{...d.data(),id:d.id}]));if(!snap.metadata.fromCache){S.slow=false;clearTimeout(S.timer)}}
+function settle(){const ts=T();const mid=LS.get("atlas-me");S.me=tById(mid)?mid:null;
+  if(S.view!=="all"&&!tById(S.view))S.view=S.me||(ts.length>1?"all":ts[0]?.id||null);if(S.view==="all"&&ts.length<2)S.view=ts[0]?.id||null}
+const SEED={travelers:{abed:{name:"Abed",color:"#B0432C",order:1},mais:{name:"Mais",color:"#3C6E71",order:2}},
+  abed:["AT","EG","DE","GR","IS","IL","IT","JO","NL","PS","PL","SA","SC","ES","CH","TH","TR","UA","AE","GB"]};
+const FB="https://www.gstatic.com/firebasejs/10.12.2/";
+function readCode(){const m=location.hash.match(/k=([A-Za-z0-9]{20,})/);let c=m?m[1]:null;
+  try{if(c)localStorage.setItem("atlasCode",c);else c=localStorage.getItem("atlasCode")}catch(e){}return c}
+function familyLink(){return location.origin+location.pathname+"#map&k="+S.code}
+function newCode(){const a="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789",r=crypto.getRandomValues(new Uint8Array(24));return[...r].map(x=>a[x%a.length]).join("")}
+function localMode(){S.mode="local";const st=LS.get("atlas-local")||{};
+  if(!st.travelers){st.travelers=SEED.travelers;st.marks={};for(const c of SEED.abed)st.marks["abed__"+c]={t:"abed",c,v:true,w:false,y:[],ct:[]};LS.set("atlas-local",st)}
+  for(const k in S.col)S.col[k]=new Map(Object.entries(st[k]||{}).map(([id,v])=>[id,{...v,id}]));render();S.fitOnData=true;fitMine()}
+async function seedIfEmpty(){if(S.seeded)return;S.seeded=true;const F=S.fs,put1=(col,id,d)=>F.setDoc(F.doc(S.db,S.coll,col+":"+id),{...d,_c:col});
+  try{for(const [id,t] of Object.entries(SEED.travelers))await put1("travelers",id,t);
+    for(const c of SEED.abed)await put1("marks","abed__"+c,{t:"abed",c,v:true,w:false,y:[],ct:[],at:Date.now(),by:""})}catch(e){}}
+function linkScreen(){const box=$("#auth");box.hidden=false;
+  $("#aGo").onclick=()=>{const m=$("#aLink").value.match(/k=([A-Za-z0-9]{20,})/);if(!m){$("#aErr").textContent="That link has no family code in it.";return}
+    try{localStorage.setItem("atlasCode",m[1])}catch(e){}location.hash="#map&k="+m[1];location.reload()};
+  $("#aNew").onclick=()=>{const c=newCode();try{localStorage.setItem("atlasCode",c)}catch(e){}location.hash="#family&k="+c;location.reload()}}
+async function connect(){
+  let cfg=null;try{cfg=(await import("./firebase-config.js")).default}catch(e){}
+  if(!cfg||!cfg.apiKey||/PASTE/.test(cfg.apiKey))return localMode();
+  if(!S.code)return linkScreen();
+  let A,F;
+  try{[A,F]=await Promise.all([import(FB+"firebase-app.js"),import(FB+"firebase-firestore.js")])}
+  catch(e){S.slow=true;render();return}
+  const app=A.initializeApp(cfg);
+  let db;try{db=F.initializeFirestore(app,{ignoreUndefinedProperties:true,localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){db=F.getFirestore(app)}
+  S.fs=F;S.db=db;S.coll="hb_"+S.code+"_items";S.mode="cloud";
+  S.timer=setTimeout(()=>{S.slow=true;render()},10000);
+  F.onSnapshot(F.collection(db,S.coll),{includeMetadataChanges:true},snap=>{
+    const next={travelers:new Map(),marks:new Map(),trips:new Map(),notes:new Map()};
+    for(const d of snap.docs){const x=d.data(),i=d.id.indexOf(":");if(i<0||!next[x._c])continue;const id=d.id.slice(i+1);const o={...x,id};delete o._c;next[x._c].set(id,o)}
+    S.col=next;if(!snap.metadata.fromCache){S.slow=false;clearTimeout(S.timer);if(snap.empty)seedIfEmpty()}
+    render();if(!S.fitOnData&&S.tab==="map"&&next.marks.size){S.fitOnData=true;fitMine()}
+  },e=>{clearTimeout(S.timer);if(e&&e.code==="permission-denied")S.canWrite=false;else S.slow=true;render()});
+}
+(async()=>{
+  try{const [cs,world]=await Promise.all([fetch("countries.json").then(r=>r.json()),fetch("world.json").then(r=>r.json())]);
+    C=cs;CB=Object.fromEntries(C.map(x=>[x.c,x]));buildMap(world)}
+  catch(e){$("#mapStat").textContent="Map data couldn't load";return}
+  S.code=readCode();go(hashTab());connect();
+})();
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
