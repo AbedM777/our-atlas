@@ -73,6 +73,17 @@ main{overflow-y:auto;-webkit-overflow-scrolling:touch;position:relative}
 .ctrl{display:flex;flex-direction:column;background:var(--card);border-radius:14px;box-shadow:0 2px 10px #0002;overflow:hidden}
 .ctrl button{min-height:44px;min-width:44px;padding:0 12px;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500}
 .ctrl button+button{border-top:1px solid var(--line)}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:4px 0 6px}
+.fact{background:var(--paper-deep);border-radius:14px;padding:10px 12px;min-height:62px}
+.fact.w{grid-column:1/-1}
+.fact small{display:block;font-size:12px;color:var(--ink-soft);margin-bottom:2px}
+.fact b{font-weight:600;font-size:15px;line-height:1.3;display:block}
+.fact i{font-style:normal;font-size:13px;color:var(--ink-soft)}
+.ok{color:#3C6E71}.warn{color:var(--terracotta)}
+.clim{margin-top:6px}.clim svg{width:100%;height:auto;display:block}
+.clim text{font:11px Inter,system-ui,sans-serif;fill:var(--ink-soft)}
+.clim .hi{font-weight:600;fill:var(--ink)}
+.src{font-size:12px;color:var(--ink-soft);margin-top:8px}
 .count{font-size:13px;color:var(--ink-soft);padding:4px 0 2px}
 .big{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;text-align:center}
 .big b{font:600 clamp(48px,15vw,68px)/1 Fraunces,Georgia,serif;display:block}
@@ -238,7 +249,7 @@ const CONT={EU:"Europe",AS:"Asia",AF:"Africa",NA:"N. America",SA:"S. America",OC
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const S={tab:"map",view:LS.get("atlas-view"),col:{travelers:new Map(),marks:new Map(),trips:new Map(),notes:new Map()},
   uid:null,me:null,canWrite:true,mode:"loading",slow:false,filter:"all",cont:"",q:"",showWish:true,sheet:null,draft:null,db:null};
-let C=[],CB={},CITIES=null,citiesP=null,K=1,K0=1,MH=507,proj,gp,zm,svgSel;
+let FACTS=null,C=[],CB={},CITIES=null,citiesP=null,K=1,K0=1,MH=507,proj,gp,zm,svgSel;
 const ICON={flag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 3.5L16 11H5"/></svg>',
   heart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/></svg>',
   x:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>'};
@@ -448,11 +459,12 @@ function openCountry(c){const x=CB[c];if(!x)return;S.sheet={type:"country",c};lo
   openSheet(`<div class="shead"><span class="fl">${flag(c)}</span><div><h2>${esc(x.n)}</h2><div class="muted">${CONT[x.k]||""}${x.u?"":" · territory"}</div></div><button class="close" data-close aria-label="Close">${ICON.x}</button></div>
   <div id="csStat" class="banner" style="display:flex;align-items:center;gap:8px"></div>
   <div id="csWho"></div>
+  <div class="sec">Fact sheet</div><div id="csFacts"></div>
   <div class="sec">Add a visit year</div><div class="inl"><input id="yIn" type="number" inputmode="numeric" min="1950" max="2100" placeholder="${new Date().getFullYear()}"><button class="btn" data-addyear>Add</button></div>
   <div class="sec">Cities</div><div id="csCities"></div>
   <input id="cIn" type="search" placeholder="Add a city in ${esc(x.n)}" autocomplete="off" style="margin-top:6px"><div class="res" id="cRes"></div>
   <div class="sec">Notes</div><textarea id="nIn" placeholder="Favourite places, tips, memories…"></textarea>
-  <div id="csTrips"></div>`);updateCountry()}
+  <div id="csTrips"></div>`);updateCountry();renderFacts(c)}
 function updateCountry(){const c=S.sheet.c,ts=T(),dis=S.canWrite?"":"disabled";
   {const v=ts.filter(t=>mk(t.id,c)?.v),w=ts.filter(t=>mk(t.id,c)?.w&&!mk(t.id,c)?.v),nm=a=>a.map(t=>esc(t.name)).join(" & ");
    const col=v.length===ts.length&&ts.length>1?GOLD:v.length?tCol(v[0].id):"var(--hatch)";
@@ -469,6 +481,48 @@ function updateCountry(){const c=S.sheet.c,ts=T(),dis=S.canWrite?"":"disabled";
 }
 function addCityTo(c,city){const ts=targets();if(!ts.length)return needTraveler();const o={n:city.n};if(typeof city.la==="number"){o.la=city.la;o.lo=city.lo}
   ts.forEach(t=>patchMark(t,c,n=>{n.v=true;n.w=false;if(!n.ct.some(x=>x.n===o.n))n.ct.push(o)}));toast("Added "+city.n)}
+/* fact sheet */
+const HOME_TZ="Asia/Jerusalem",HOME_PLUGS=["C","H"];
+function tzOff(tz,d=new Date()){try{const f=z=>new Date(d.toLocaleString("en-US",{timeZone:z}));return Math.round((f(tz)-f("UTC"))/60000)}catch(e){return null}}
+function fmtDiff(m){if(m===0)return"Same time as Israel";const h=Math.abs(m)/60,t=(Number.isInteger(h)?h:h.toFixed(1))+" h";return m>0?t+" ahead of Israel":t+" behind Israel"}
+function curName(code){try{return new Intl.DisplayNames(["en"],{type:"currency"}).of(code)}catch(e){return code}}
+let ratesP=null;
+function getRates(){if(ratesP)return ratesP;const c=LS.get("atlas-rates");if(c&&Date.now()-c.t<12*3600e3)return ratesP=Promise.resolve(c);
+  return ratesP=fetch("https://open.er-api.com/v6/latest/ILS").then(r=>r.json()).then(j=>{if(j.result!=="success")throw 0;const o={t:Date.now(),rates:j.rates,upd:j.time_last_update_utc};LS.set("atlas-rates",o);return o}).catch(()=>{ratesP=null;return c||null})}
+function getClimate(c,lat,lon){const k="atlas-clim-"+c,hit=LS.get(k);if(hit)return Promise.resolve(hit);
+  const u=`https://archive-api.open-meteo.com/v1/archive?latitude=${lat}&longitude=${lon}&start_date=2021-01-01&end_date=2025-12-31&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=UTC`;
+  return fetch(u).then(r=>r.json()).then(j=>{const d=j.daily;if(!d||!d.time)throw 0;const m=[...Array(12)].map(()=>({hi:0,lo:0,n:0,pr:0,rd:0}));
+    d.time.forEach((t,i)=>{const mo=+t.slice(5,7)-1,x=m[mo],hi=d.temperature_2m_max[i],lo=d.temperature_2m_min[i],p=d.precipitation_sum[i];if(hi==null||lo==null)return;x.hi+=hi;x.lo+=lo;x.n++;if(p!=null){x.pr+=p;if(p>=1)x.rd++}});
+    const yrs=5,out=m.map(x=>x.n?{hi:Math.round(x.hi/x.n),lo:Math.round(x.lo/x.n),pr:Math.round(x.pr/yrs),rd:Math.round(x.rd/yrs)}:null);LS.set(k,out);return out}).catch(()=>null)}
+function renderFacts(c){const box=$("#csFacts");if(!box)return;const f=FACTS?.[c],x=CB[c];
+  if(!f){box.innerHTML=`<div class="muted">${FACTS?"No fact sheet for this place.":"Loading facts…"}</div>`;return}
+  const offs=[...new Set(f.tz.map(z=>tzOff(z)).filter(v=>v!==null))].sort((a,b)=>a-b),home=tzOff(HOME_TZ);
+  let tzTxt="—",tzSub="";if(offs.length&&home!==null){const d=offs.map(o=>o-home);
+    if(d.length===1){tzTxt=fmtDiff(d[0]);try{tzSub="Now "+new Date().toLocaleTimeString("en-GB",{timeZone:f.tz[0],hour:"2-digit",minute:"2-digit"})+" there"}catch(e){}}
+    else{const a=d[0]/60,b=d[d.length-1]/60,s=v=>(v>0?"+":"")+(Number.isInteger(v)?v:v.toFixed(1));tzTxt=`${s(a)} to ${s(b)} h vs Israel`;tzSub=d.length+" time zones"}}
+  const pl=(f.pl||"").split(", ").filter(Boolean),fits=pl.some(p=>HOME_PLUGS.includes(p)),cur=f.cur[0];
+  const plTxt=pl.length?`Type ${esc(f.pl)} · ${esc(f.v||"")}`:"—",plSub=pl.length?(fits?`<span class="ok">Israeli plug (C) fits</span>`:`<span class="warn">Adapter needed</span>`):"";
+  box.innerHTML=`<div class="facts">
+    <div class="fact"><small>Capital</small><b>${esc(f.cap||"—")}</b></div>
+    <div class="fact"><small>Time</small><b>${esc(tzTxt)}</b><i>${esc(tzSub)}</i></div>
+    <div class="fact"><small>Currency</small><b>${cur?esc(curName(cur))+" ("+esc(cur)+")":"—"}</b><i id="fxRate">${cur&&cur!=="ILS"?"Checking rate…":cur==="ILS"?"Same as home":""}</i></div>
+    <div class="fact"><small>Plugs</small><b>${plTxt}</b><i>${plSub}</i></div>
+    <div class="fact"><small>Language${f.lang.length>1?"s":""}</small><b>${esc(f.lang.join(", ")||"—")}</b></div>
+    <div class="fact"><small>Driving · calling code</small><b>${f.dr==="L"?"Left side":"Right side"} · ${f.ph.length?"+"+esc(f.ph[0]):"—"}</b></div>
+    <div class="fact w clim" id="climBox"><small>Climate${f.cap?" in "+esc(f.cap):""} · monthly average</small><div class="muted">${x?.p?"Loading climate…":"No climate data"}</div></div></div>
+    <div class="src" id="fxSrc">Climate: Open-Meteo, 2021–2025 average. Rates: open.er-api.com.</div>`;
+  if(cur&&cur!=="ILS")getRates().then(o=>{const el=$("#fxRate");if(!el||S.sheet?.c!==c)return;const r=o?.rates?.[cur];
+    if(!r){el.textContent="Rate unavailable";return}const v=1/r;el.textContent=`1 ${cur} = ${v>=10?v.toFixed(1):v>=0.1?v.toFixed(2):v.toPrecision(2)} ₪`+(o.upd?` · ${new Date(o.upd).toLocaleDateString("en-GB",{day:"numeric",month:"short"})}`:"")});
+  if(x?.p)getClimate(c,x.p[1],x.p[0]).then(m=>{const el=$("#climBox");if(!el||S.sheet?.c!==c)return;if(!m||!m.some(Boolean)){el.querySelector(".muted").textContent="Climate data unavailable";return}drawClimate(el,m)})}
+function drawClimate(el,m){const W=340,H=150,top=22,bot=104,ms="JFMAMJJASOND",now=new Date().getMonth();
+  const v=m.filter(Boolean),mx=Math.max(...v.map(x=>x.hi)),mn=Math.min(...v.map(x=>x.lo)),span=Math.max(mx-mn,1),y=t=>top+(mx-t)/span*(bot-top-14);
+  const prMax=Math.max(...v.map(x=>x.pr),1),cw=W/12;let g="";
+  m.forEach((x,i)=>{const cx=i*cw+cw/2;if(!x)return;const good=x.hi>=18&&x.hi<=30&&x.rd<=12;
+    if(i===now)g+=`<rect x="${i*cw+2}" y="2" width="${cw-4}" height="${H-4}" rx="7" fill="var(--paper)"/>`;
+    g+=`<text class="hi" x="${cx}" y="${y(x.hi)-6}" text-anchor="middle">${x.hi}°</text><rect x="${cx-5}" y="${y(x.hi)}" width="10" height="${Math.max(y(x.lo)-y(x.hi),3)}" rx="5" fill="${good?GOLD:"var(--terracotta)"}" opacity="${good?1:.55}"/><text x="${cx}" y="${y(x.lo)+12}" text-anchor="middle">${x.lo}°</text>`;
+    const ph=x.pr/prMax*18;g+=`<rect x="${cx-6}" y="${H-24-ph}" width="12" height="${Math.max(ph,1)}" rx="2" fill="#3C6E71" opacity=".7"/><text x="${cx}" y="${H-8}" text-anchor="middle" ${i===now?'class="hi"':""}>${ms[i]}</text>`});
+  el.innerHTML=el.querySelector("small").outerHTML+`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Monthly temperatures and rain">${g}</svg>
+   <i style="display:flex;gap:12px;flex-wrap:wrap;margin-top:4px"><span><span class="dot" style="background:${GOLD}"></span> pleasant (18–30°, ≤12 rainy days)</span><span><span class="dot" style="background:#3C6E71"></span> rain</span></i>`}
 /* trip editor */
 function openTrip(id){const tr=id?S.col.trips.get(id):null;const today=new Date().toISOString().slice(0,10);
   S.draft=tr?structuredClone(tr):{id:"t"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),title:"",start:today,end:"",who:viewIds(),cs:[],ct:[],note:""};
@@ -597,7 +651,7 @@ async function connect(){
 }
 (async()=>{
   try{const [cs,world]=await Promise.all([fetch("countries.json").then(r=>r.json()),fetch("world.json").then(r=>r.json())]);
-    C=cs;CB=Object.fromEntries(C.map(x=>[x.c,x]));buildMap(world)}
+    C=cs;CB=Object.fromEntries(C.map(x=>[x.c,x]));buildMap(world);fetch("facts.json").then(r=>r.json()).then(f=>{FACTS=f;if(S.sheet?.type==="country")renderFacts(S.sheet.c)}).catch(()=>{})}
   catch(e){$("#mapStat").textContent="Map data couldn't load";return}
   S.code=readCode();go(hashTab());connect();
 })();
