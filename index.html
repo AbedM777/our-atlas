@@ -54,7 +54,9 @@ main{overflow-y:auto;-webkit-overflow-scrolling:touch;position:relative}
 #cg path[data-c]{cursor:pointer}
 .mdot{stroke:var(--border);stroke-width:1;vector-effect:non-scaling-stroke}
 #lg text{font-family:Inter,system-ui,sans-serif;font-weight:600;fill:var(--ink);stroke:var(--paper);stroke-linejoin:round;paint-order:stroke;text-anchor:middle;dominant-baseline:central;pointer-events:none}
-.cdot{stroke:var(--border);stroke-width:1.5;vector-effect:non-scaling-stroke}
+.cdot{stroke:#fff;stroke-width:2.2;vector-effect:non-scaling-stroke;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.45))}
+.cring{fill:none;stroke-width:1.4;vector-effect:non-scaling-stroke;opacity:.55}
+#lg text.cl{font-weight:500;font-style:italic}
 .float{position:absolute;display:flex;gap:8px;z-index:2}
 .pill{background:var(--card);border-radius:999px;box-shadow:0 2px 10px #0002;min-height:40px;padding:0 14px;display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:500}
 .pill[aria-pressed=false]{opacity:.65}
@@ -332,11 +334,13 @@ function fitTo(b){const r=$("#mapWrap").getBoundingClientRect();if(!r.width)retu
 function fitWorld(){fitTo([[0,0],[1000,MH]])}
 function fitMine(){const cs=C.filter(x=>stat(x.c).v.length&&S.bounds?.[x.c]).map(x=>S.bounds[x.c]);if(!cs.length)return fitWorld();
   fitTo([[Math.min(...cs.map(b=>b[0][0])),Math.min(...cs.map(b=>b[0][1]))],[Math.max(...cs.map(b=>b[1][0])),Math.max(...cs.map(b=>b[1][1]))]])}
-function sizeDots(){for(const d of $$("#dg circle"))d.setAttribute("r",5/K);for(const d of $$("#ctg circle"))d.setAttribute("r",3.6/K);sizeLabels()}
+function sizeDots(){for(const d of $$("#dg circle"))d.setAttribute("r",5/K);for(const d of $$("#ctg .cdot"))d.setAttribute("r",5.5/K);for(const d of $$("#ctg .cring"))d.setAttribute("r",9/K);sizeLabels()}
 function sizeLabels(){const z=K/K0,fs=12.5/K;
   for(const t of $$("#lg text")){const w=+t.dataset.w,dot=t.dataset.d==="1";
-    const show=z>=2.2&&(dot?z>=4:w*K>=t.textContent.length*6.2+6);
-    t.style.display=show?"":"none";if(show){t.style.fontSize=fs+"px";t.style.strokeWidth=(3.2/K)+"px";if(dot)t.setAttribute("y",+t.dataset.y-13/K)}}}
+    const city=t.dataset.k==="1",show=city?z>=3.2:z>=2.2&&(dot?z>=4:w*K>=t.textContent.length*6.2+6);
+    t.style.display=show?"":"none";if(show){t.style.fontSize=(city?11.5/K:fs)+"px";t.style.strokeWidth=(3.2/K)+"px";if(dot)t.setAttribute("y",+t.dataset.y-13/K);if(city)t.setAttribute("y",+t.dataset.y-15/K)}}
+  const placed=[];for(const t of $$("#lg text.cl")){if(t.style.display==="none")continue;const x=+t.getAttribute("x")*K,y=+t.getAttribute("y")*K,w=t.textContent.length*6.4+8;
+    if(placed.some(p=>Math.abs(p.x-x)<(p.w+w)/2&&Math.abs(p.y-y)<15)){t.style.display="none";continue}placed.push({x,y,w})}}
 function paintMap(){
   if(!proj)return;
   for(const p of $$("#cg path[data-c],#pg path[data-c]")){const f=fillOf(p.dataset.c);p.style.fill=f?(f==="url(#hatch)"&&p.closest("#pg")?"url(#hatch2)":f):""}
@@ -347,7 +351,8 @@ function paintMap(){
   $("#lg").innerHTML=C.filter(x=>fillOf(x.c)&&S.lab[x.c]).map(x=>{const p=S.lab[x.c],b=S.bounds[x.c],dot=S.dotC&&S.dotC.has(x.c);
     return`<text x="${p[0]}" y="${p[1]}" data-y="${p[1]}" data-d="${dot?1:0}" data-w="${b?b[1][0]-b[0][0]:0}">${esc(x.n)}</text>`}).join("");
   $("#ctg").innerHTML=[...cm.values()].map(e=>{const p=proj([e.ct.lo,e.ct.la]);if(!p)return"";const col=colorOf({v:e.v,ids})||GOLD;
-    return`<circle class="cdot" data-c="${e.c}" cx="${p[0]}" cy="${p[1]}" r="${3.6/K}" fill="${col}"><title>${esc(e.ct.n)}</title></circle>`}).join("");
+    return`<circle class="cring" cx="${p[0]}" cy="${p[1]}" r="${9/K}" stroke="${col}"/><circle class="cdot" data-c="${e.c}" cx="${p[0]}" cy="${p[1]}" r="${5.5/K}" fill="${col}"><title>${esc(e.ct.n)}</title></circle>`}).join("");
+  $("#lg").insertAdjacentHTML("beforeend",[...cm.values()].map(e=>{const p=proj([e.ct.lo,e.ct.la]);return p?`<text class="cl" data-k="1" x="${p[0]}" y="${p[1]}" data-y="${p[1]}">${esc(e.ct.n)}</text>`:""}).join(""));
   sizeLabels();
 }
 
@@ -453,9 +458,20 @@ function go(tab){if(!["map","passport","countries","trips","family"].includes(ta
 /* ---------- sheets ---------- */
 function openSheet(html){$("#sheet").innerHTML=`<div class="grab"></div>`+html;$("#sheet").classList.add("on");$("#scrim").classList.add("on");$("#sheet").scrollTop=0}
 function closeSheet(){$("#sheet").classList.remove("on");$("#scrim").classList.remove("on");S.sheet=null;S.draft=null}
-function loadCities(){return citiesP||(citiesP=fetch("cities.json").then(r=>r.json()).then(a=>{CITIES=a.map(r=>({n:r[0],c:r[1],la:r[2],lo:r[3],p:r[4],k:norm(r[0])}));return CITIES}).catch(()=>{citiesP=null;return[]}))}
-function searchCities(q,cc,lim=8){if(!CITIES||!q)return[];const k=norm(q);const a=[],b=[];for(const c of CITIES){if(cc&&c.c!==cc)continue;if(c.k.startsWith(k))a.push(c);else if(k.length>2&&c.k.includes(k))b.push(c);if(a.length>=lim)break}return a.concat(b).slice(0,lim)}
-function openCountry(c){const x=CB[c];if(!x)return;S.sheet={type:"country",c};loadCities();
+const mkCity=(n,c,la,lo,p,alts,kind)=>{const al=alts?String(alts).split("|").filter(Boolean):[];return{n,c,la,lo,p,kind:kind||0,al,k:norm(n),ak:al.map(norm)}};
+function loadCities(){return citiesP||(citiesP=fetch("cities.json").then(r=>r.json()).then(a=>{CITIES=a.map(r=>mkCity(r[0],r[1],r[2],r[3],r[4],r[5],r[6]));return CITIES}).catch(()=>{citiesP=null;return[]}))}
+const CC_CITIES={},ccP={};
+function loadCountryCities(cc){return ccP[cc]||(ccP[cc]=fetch("cities/"+cc+".json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(a=>CC_CITIES[cc]=a.map(r=>mkCity(r[0],cc,r[1],r[2],r[3],r[4],r[5]))).catch(()=>{delete ccP[cc];return[]}))}
+function matchCities(list,k,lim,seen,a,b){for(const c of list){const key=c.k+"|"+c.c;if(seen.has(key))continue;
+    if(c.k.startsWith(k)||c.ak.some(x=>x.startsWith(k))){a.push(c);seen.add(key)}else if(k.length>2&&(c.k.includes(k)||c.ak.some(x=>x.includes(k)))){b.push(c);seen.add(key)}
+    if(a.length>=lim)break}}
+function searchCities(q,cc,lim=8,extra=[]){if(!q)return[];const k=norm(q.trim());if(!k)return[];const a=[],b=[],seen=new Set();
+  if(cc){matchCities(CC_CITIES[cc]||[],k,lim,seen,a,b)}
+  else{for(const x of extra)matchCities(CC_CITIES[x]||[],k,lim,seen,a,b);matchCities(CITIES||[],k,lim,seen,a,b)}
+  return a.concat(b).slice(0,lim)}
+const cityMeta=c=>c.kind===2?"destination":c.p>=1e6?(c.p/1e6).toFixed(1)+"M":c.p>=1e3?Math.round(c.p/1e3)+"k":c.p?c.p:"";
+const cityAlt=(c,q)=>{const k=norm(q.trim());if(c.k.includes(k)||!c.al.length)return"";const m=c.al.find(x=>norm(x).includes(k));return m?` <span class="muted">(${esc(m)})</span>`:""};
+function openCountry(c){const x=CB[c];if(!x)return;S.sheet={type:"country",c};loadCountryCities(c);
   openSheet(`<div class="shead"><span class="fl">${flag(c)}</span><div><h2>${esc(x.n)}</h2><div class="muted">${CONT[x.k]||""}${x.u?"":" · territory"}</div></div><button class="close" data-close aria-label="Close">${ICON.x}</button></div>
   <div id="csStat" class="banner" style="display:flex;align-items:center;gap:8px"></div>
   <div id="csWho"></div>
@@ -541,9 +557,9 @@ function updateDraft(){const d=S.draft;if(!d)return;
   $("#trWho").innerHTML=T().map(t=>{const on=d.who.includes(t.id);return`<button class="chip" data-dwho="${esc(t.id)}" aria-pressed="${on}" style="${on?`background:${tCol(t.id)};color:#fff`:""}">${esc(t.name)}</button>`}).join("");
   $("#trPlaces").innerHTML=(d.cs.length||d.ct.length)?d.cs.filter(c=>CB[c]).map(c=>`<button class="chip" data-dcs="${c}">${flag(c)} ${esc(CB[c].n)}<span class="x">×</span></button>`).join("")+d.ct.map((ct,i)=>`<button class="chip" data-dct="${i}">${flag(ct.c)} ${esc(ct.n)}<span class="x">×</span></button>`).join(""):`<span class="muted">Search below to add countries and cities.</span>`}
 function tripResults(q){const k=norm(q.trim());if(!k){$("#trRes").innerHTML="";return}
-  const cs=C.filter(x=>norm(x.n).includes(k)).slice(0,4),ct=searchCities(q.trim(),null,8);
+  const cs=C.filter(x=>norm(x.n).includes(k)).slice(0,4),ct=searchCities(q.trim(),null,8,S.draft?.cs||[]);
   $("#trRes").innerHTML=cs.map(x=>`<button data-pc="${x.c}"><span class="fl" style="font-size:22px;width:28px">${flag(x.c)}</span>${esc(x.n)}<small>country</small></button>`).join("")+
-    ct.map((c,i)=>`<button data-pct="${i}"><span class="fl" style="font-size:22px;width:28px">${flag(c.c)}</span>${esc(c.n)}<small>${esc(CB[c.c]?.n||c.c)}</small></button>`).join("");tripResults.last=ct}
+    ct.map((c,i)=>`<button data-pct="${i}"><span class="fl" style="font-size:22px;width:28px">${flag(c.c)}</span><span>${esc(c.n)}${cityAlt(c,q)}</span><small>${c.kind===2?"destination · ":""}${esc(CB[c.c]?.n||c.c)}</small></button>`).join("");tripResults.last=ct}
 function saveTrip(){const d=S.draft;d.title=$("#trT").value.trim();d.start=$("#trS").value;d.end=$("#trE").value;d.note=$("#trN").value.trim();
   if(!d.title&&!d.cs.length)return toast("Give the trip a name or a place");
   const yr=d.start?+d.start.slice(0,4):null,data={title:d.title,start:d.start,end:d.end,who:d.who,cs:d.cs,ct:d.ct,note:d.note,at:Date.now(),by:S.me||""};
@@ -601,9 +617,9 @@ $("#fitMine").addEventListener("click",fitMine);$("#fitWorld").addEventListener(
 $("#wishTog").addEventListener("click",()=>{S.showWish=!S.showWish;render()});
 $("#q").addEventListener("input",e=>{S.q=e.target.value;renderList()});
 document.addEventListener("input",async e=>{
-  if(e.target.id==="cIn"){const v=e.target.value.trim();await loadCities();const r=searchCities(v,S.sheet?.c,8);$("#cRes")._r=r;
-    $("#cRes").innerHTML=v?r.map((c,i)=>`<button data-city="${i}">${esc(c.n)}<small>${c.p>=1e6?(c.p/1e6).toFixed(1)+"M":Math.round(c.p/1e3)+"k"}</small></button>`).join("")+(r.some(c=>norm(c.n)===norm(v))?"":`<button data-city="x">Add “${esc(v)}”<small>custom</small></button>`):""}
-  if(e.target.id==="trQ"){await loadCities();tripResults(e.target.value)}
+  if(e.target.id==="cIn"){const v=e.target.value.trim(),cc=S.sheet?.c;await loadCountryCities(cc);if(e.target.value.trim()!==v)return;const r=searchCities(v,cc,10);$("#cRes")._r=r;
+    $("#cRes").innerHTML=v?r.map((c,i)=>`<button data-city="${i}"><span>${esc(c.n)}${cityAlt(c,v)}</span><small>${cityMeta(c)}</small></button>`).join("")+(r.some(c=>norm(c.n)===norm(v))?"":`<button data-city="x">Add “${esc(v)}”<small>custom</small></button>`):""}
+  if(e.target.id==="trQ"){const v=e.target.value;await Promise.all([loadCities(),...(S.draft?.cs||[]).map(loadCountryCities)]);if(e.target.value===v)tripResults(v)}
 });
 document.addEventListener("change",e=>{if(e.target.id==="nIn"&&S.sheet?.type==="country"){const c=S.sheet.c,v=e.target.value.trim();const o=S.col.notes.get(c)?.text||"";if(v!==o)put("notes/"+c,()=>v?{text:v,at:Date.now(),by:S.me||""}:(S.col.notes.has(c)?null:undefined))}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.sheet)closeSheet();if(e.key==="Enter"&&e.target.id==="yIn")$("[data-addyear]").click();if(e.key==="Enter"&&e.target.id==="newName")$("[data-addt]").click()});
