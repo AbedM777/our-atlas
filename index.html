@@ -86,6 +86,27 @@ main{overflow-y:auto;-webkit-overflow-scrolling:touch;position:relative}
 .clim text{font:11px Inter,system-ui,sans-serif;fill:var(--ink-soft)}
 .clim .hi{font-weight:600;fill:var(--ink)}
 .src{font-size:12px;color:var(--ink-soft);margin-top:8px}
+.tl{position:relative;padding-left:22px}
+.tl::before{content:"";position:absolute;left:6px;top:8px;bottom:8px;border-left:2px dashed var(--line)}
+.yr{position:relative;margin-bottom:22px}
+.yr::before{content:"";position:absolute;left:-21px;top:12px;width:12px;height:12px;border-radius:50%;background:var(--paper);border:3px solid var(--terracotta)}
+.yrhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.yrhead b{font:600 34px/1 Fraunces,Georgia,serif}
+.yrhead span{color:var(--ink-soft);font-size:14px}
+.yrmap{display:block;width:100%;aspect-ratio:1000/530;border-radius:14px;background:var(--sea);margin-bottom:10px}
+.tcard{background:var(--card);border-radius:16px;padding:12px 14px;margin-bottom:8px;cursor:pointer;position:relative}
+.tcard::after{content:"";position:absolute;inset:4px;border:1px dashed var(--line);border-radius:12px;pointer-events:none}
+.tcard h3{font:600 17px/1.2 Fraunces,Georgia,serif;margin:0 0 2px}
+.new{font:600 10px Inter,sans-serif;letter-spacing:.02em;background:var(--gold);color:#fff;border-radius:6px;padding:2px 5px}
+.urow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transparent)}
+.urow input{width:92px;flex:none;padding:9px 10px}
+.urow .mini{min-height:42px;padding:0 14px}
+#timebar{position:absolute;left:12px;right:84px;bottom:14px;z-index:3;background:var(--card);border-radius:18px;box-shadow:0 2px 12px #0003;padding:8px 12px;display:none;align-items:center;gap:10px}
+#t-map.timing #timebar{display:flex}#t-map.timing .legend{bottom:86px}
+#timebar b{font:600 26px/1 Fraunces,Georgia,serif;min-width:62px;text-align:center}
+#timebar input[type=range]{flex:1;accent-color:var(--terracotta);padding:0;border:0;background:none;height:32px}
+#timebar button{width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;flex:none}
+.ctrl button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 .count{font-size:13px;color:var(--ink-soft);padding:4px 0 2px}
 .big{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;text-align:center}
 .big b{font:600 clamp(48px,15vw,68px)/1 Fraunces,Georgia,serif;display:block}
@@ -197,10 +218,12 @@ ol.steps{padding-left:20px;margin:6px 0}ol.steps li{margin:6px 0}
     <div class="float" style="top:62px;right:12px">
       <div class="ctrl">
         <button id="fitMine" aria-label="Zoom to our countries"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></button>
+        <button id="timeBtn" aria-label="Replay through the years" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></button>
         <button id="fitWorld" aria-label="Show whole world"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c-3 3.2-3 13.8 0 17M12 3.5c3 3.2 3 13.8 0 17"/></svg></button>
       </div>
     </div>
     <div class="legend" id="legend"></div>
+    <div id="timebar" role="group" aria-label="Replay through the years"><button id="timePlay" aria-label="Play">▶</button><b id="timeY">—</b><input type="range" id="timeR" min="2000" max="2026" step="1" aria-label="Year"></div>
     <button class="fab float" id="fab" style="right:16px;bottom:16px" aria-label="Add countries">
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
     </button>
@@ -221,7 +244,7 @@ ol.steps{padding-left:20px;margin:6px 0}ol.steps li{margin:6px 0}
   <button data-tab="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg>Map</button>
   <button data-tab="passport"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="2.5" width="14" height="19" rx="2"/><circle cx="12" cy="10" r="3.6"/><path d="M8.4 10h7.2M12 6.4c-1.4 1.6-1.4 5.6 0 7.2M12 6.4c1.4 1.6 1.4 5.6 0 7.2M9 17h6"/></svg>Passport</button>
   <button data-tab="countries"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 21V4M5 4h11l-2 3.5L16 11H5"/></svg>Countries</button>
-  <button data-tab="trips"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V4.5h6V7M3 12.5h18"/></svg>Trips</button>
+  <button data-tab="trips"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V4.5h6V7M3 12.5h18"/></svg>Timeline</button>
   <button data-tab="family"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.6"/><path d="M3 19.5c.6-3.6 3-5.5 6-5.5s5.4 1.9 6 5.5M15.5 14.2c2.6-.3 4.8 1.3 5.5 4.8"/></svg>Family</button>
 </nav>
 <div id="auth" hidden>
@@ -266,7 +289,10 @@ const viewIds=()=>S.view==="all"?T().map(t=>t.id):(tById(S.view)?[S.view]:[]);
 const targets=viewIds;
 function stat(c,ids=viewIds()){const v=ids.filter(t=>mk(t,c)?.v),w=ids.filter(t=>mk(t,c)?.w);return{v,w,ids}}
 function colorOf(st){if(!st.v.length)return null;if(st.ids.length>1&&st.v.length===st.ids.length)return GOLD;if(st.v.length===1)return tCol(st.v[0]);return MIX}
-function fillOf(c){const st=stat(c);const col=colorOf(st);if(col)return col;if(st.w.length&&S.showWish)return"url(#hatch)";return null}
+function statT(c,ids=viewIds()){const v=ids.filter(t=>{const m=mk(t,c);return m?.v&&(m.y||[]).some(y=>y<=S.timeY)});return{v,w:[],ids}}
+function fillOf(c,timed){if(timed&&S.timeY!=null)return colorOf(statT(c));const st=stat(c);const col=colorOf(st);if(col)return col;if(st.w.length&&S.showWish)return"url(#hatch)";return null}
+function yearsRange(ids=viewIds()){let mn=Infinity,mx=-Infinity;for(const m of S.col.marks.values()){if(!ids.includes(m.t)||!m.v)continue;for(const y of m.y||[]){mn=Math.min(mn,y);mx=Math.max(mx,y)}}
+  for(const tr of S.col.trips.values()){if(!(tr.who||[]).some(t=>ids.includes(t))||!tr.start)continue;const y=+tr.start.slice(0,4);mn=Math.min(mn,y);mx=Math.max(mx,y)}return mn===Infinity?null:[mn,mx]}
 function computeStats(ids=viewIds()){
   const vis=C.filter(x=>stat(x.c,ids).v.length),un=vis.filter(x=>x.u),ter=vis.filter(x=>!x.u);
   const wish=C.filter(x=>{const s=stat(x.c,ids);return s.w.length&&!s.v.length});
@@ -308,7 +334,8 @@ function buildMap(world){
   proj=L.geoMiller().rotate([-11,0]);proj.fitWidth(1000,{type:"Sphere"});{const y0=proj([-11,84])[1],y1=proj([-11,-58])[1],t=proj.translate();proj.translate([t[0],t[1]-y0]);MH=y1-y0;proj.clipExtent([[0,0],[1000,MH]])}gp=L.geoPath(proj);
   const feats=L.feature(world,world.objects.countries).features;const area={},main={},lab={},labA={};
   let paths="";
-  for(const f of feats){const d=gp(f);if(!d)continue;const c=f.id;paths+=c?`<path d="${d}" data-c="${c}"/>`:`<path d="${d}"/>`;
+  S.pathList=[];
+  for(const f of feats){const d=gp(f);if(!d)continue;const c=f.id;paths+=c?`<path d="${d}" data-c="${c}"/>`:`<path d="${d}"/>`;S.pathList.push([c||"",d]);
     if(!c)continue;area[c]=(area[c]||0)+gp.area(f);
     let g=f.geometry;if(g.type==="MultiPolygon"){let best=null,ba=-1;for(const p of g.coordinates){const pf={type:"Polygon",coordinates:p};const a=L.geoArea(pf);if(a>ba){ba=a;best=pf}}g=best}
     if(!lab[c]||(area[c]&&gp.area(g)>labA[c])){const pt=proj(L.geoCentroid(g));if(pt){lab[c]=pt;labA[c]=gp.area(g)}}
@@ -343,12 +370,13 @@ function sizeLabels(){const z=K/K0,fs=12.5/K;
     if(placed.some(p=>Math.abs(p.x-x)<(p.w+w)/2&&Math.abs(p.y-y)<15)){t.style.display="none";continue}placed.push({x,y,w})}}
 function paintMap(){
   if(!proj)return;
-  for(const p of $$("#cg path[data-c],#pg path[data-c]")){const f=fillOf(p.dataset.c);p.style.fill=f?(f==="url(#hatch)"&&p.closest("#pg")?"url(#hatch2)":f):""}
-  const dots=S.dots.map(d=>{const f=fillOf(d.c);return f?`<circle class="mdot" data-c="${d.c}" cx="${d.x}" cy="${d.y}" r="${5/K}" fill="${f}"/>`:""}).join("");
-  $("#dg").innerHTML=dots;const pd=$("#pdg");if(pd)pd.innerHTML=dots.replace(/r="[^"]*"/g,'r="4"').replaceAll("url(#hatch)","url(#hatch2)");
+  for(const p of $$("#cg path[data-c],#pg path[data-c]")){const f=fillOf(p.dataset.c,!p.closest("#pg"));p.style.fill=f?(f==="url(#hatch)"&&p.closest("#pg")?"url(#hatch2)":f):""}
+  const dotsP=S.dots.map(d=>{const f=fillOf(d.c);return f?`<circle class="mdot" data-c="${d.c}" cx="${d.x}" cy="${d.y}" r="4" fill="${f}"/>`:""}).join("");
+  const dots=S.dots.map(d=>{const f=fillOf(d.c,true);return f?`<circle class="mdot" data-c="${d.c}" cx="${d.x}" cy="${d.y}" r="${5/K}" fill="${f}"/>`:""}).join("");
+  $("#dg").innerHTML=dots;const pd=$("#pdg");if(pd)pd.innerHTML=dotsP.replaceAll("url(#hatch)","url(#hatch2)");
   const ids=viewIds(),cm=new Map();
-  for(const t of ids)for(const x of C){const m=mk(t,x.c);if(!m?.ct)continue;for(const ct of m.ct){if(typeof ct.la!=="number")continue;const k=x.c+"|"+ct.n;const e=cm.get(k)||{ct,c:x.c,v:[]};e.v.push(t);cm.set(k,e)}}
-  $("#lg").innerHTML=C.filter(x=>fillOf(x.c)&&S.lab[x.c]).map(x=>{const p=S.lab[x.c],b=S.bounds[x.c],dot=S.dotC&&S.dotC.has(x.c);
+  if(S.timeY==null)for(const t of ids)for(const x of C){const m=mk(t,x.c);if(!m?.ct)continue;for(const ct of m.ct){if(typeof ct.la!=="number")continue;const k=x.c+"|"+ct.n;const e=cm.get(k)||{ct,c:x.c,v:[]};e.v.push(t);cm.set(k,e)}}
+  $("#lg").innerHTML=C.filter(x=>fillOf(x.c,true)&&S.lab[x.c]).map(x=>{const p=S.lab[x.c],b=S.bounds[x.c],dot=S.dotC&&S.dotC.has(x.c);
     return`<text x="${p[0]}" y="${p[1]}" data-y="${p[1]}" data-d="${dot?1:0}" data-w="${b?b[1][0]-b[0][0]:0}">${esc(x.n)}</text>`}).join("");
   $("#ctg").innerHTML=[...cm.values()].map(e=>{const p=proj([e.ct.lo,e.ct.la]);if(!p)return"";const col=colorOf({v:e.v,ids})||GOLD;
     return`<circle class="cring" cx="${p[0]}" cy="${p[1]}" r="${9/K}" stroke="${col}"/><circle class="cdot" data-c="${e.c}" cx="${p[0]}" cy="${p[1]}" r="${5.5/K}" fill="${col}"><title>${esc(e.ct.n)}</title></circle>`}).join("");
@@ -365,7 +393,8 @@ function legendHTML(){const ids=viewIds();let h="";
   if(ids.length>1){h+=`<span><i class="swatch" style="background:${GOLD}"></i>${ids.length===2?"Both of us":"All of us"}</span>`;ids.forEach(t=>h+=`<span><i class="swatch" style="background:${tCol(t)}"></i>Only ${esc(tName(t))}</span>`);if(ids.length>2)h+=`<span><i class="swatch" style="background:${MIX}"></i>Some of us</span>`}
   else if(ids.length)h+=`<span><i class="swatch" style="background:${tCol(ids[0])}"></i>Visited</span>`;
   if(S.showWish)h+=`<span><i class="swatch" style="background:repeating-linear-gradient(45deg,var(--hatch) 0 2px,var(--land) 2px 5px)"></i>Wishlist</span>`;return h}
-function renderMapUI(st){$("#mapStat").innerHTML=`<b class="serif" style="font-size:17px">${st.un.length}</b>&nbsp;countries · <span class="mono">${Math.round(st.un.length/195*100)}%</span>`;
+function renderMapUI(st){if(S.timeY!=null){const n=C.filter(x=>x.u&&statT(x.c).v.length).length;$("#mapStat").innerHTML=`<b class="serif" style="font-size:17px">${n}</b>&nbsp;countries by ${S.timeY}`;$("#timeY").textContent=S.timeY;$("#timeR").value=S.timeY}
+  else $("#mapStat").innerHTML=`<b class="serif" style="font-size:17px">${st.un.length}</b>&nbsp;countries · <span class="mono">${Math.round(st.un.length/195*100)}%</span>`;
   $("#legend").innerHTML=legendHTML();$("#wishTog").setAttribute("aria-pressed",S.showWish)}
 function banner(){let h="";if(S.mode==="local")h+=`<div class="banner">Demo mode — Firebase isn't set up yet, so changes stay on this device only.</div>`;
   if(S.slow)h+=`<div class="banner">Can't reach the saved atlas yet — what you see may be out of date.</div>`;
@@ -419,15 +448,49 @@ function renderList(){
     <button class="tb h" data-wish="${x.c}" aria-pressed="${!!allW}" aria-label="Wishlist ${esc(x.n)}" ${dis}>${ICON.heart}</button></div>`}).join(""):`<div class="empty">No countries match.</div>`);
 }
 function renderTrips(){
-  const trips=[...S.col.trips.values()].sort((a,b)=>String(b.start||"").localeCompare(String(a.start||"")));
-  let h=banner()+`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px"><h2 class="serif" style="margin:0;font-size:28px;font-weight:600">Trips</h2><button class="btn" data-newtrip ${S.canWrite&&T().length?"":"disabled"}>+ New trip</button></div>`;
-  h+=trips.length?trips.map(tr=>`<div class="card trip" data-trip="${esc(tr.id)}"><h3>${esc(tr.title||"Untitled trip")}</h3>
-    <div class="muted mono">${fmtRange(tr.start,tr.end)}</div>
-    <div style="font-size:24px;margin:8px 0 4px">${(tr.cs||[]).filter(c=>CB[c]).map(flag).join(" ")}</div>
-    <div class="muted" style="display:flex;gap:10px;flex-wrap:wrap">${(tr.who||[]).filter(tById).map(t=>`<span style="display:flex;align-items:center;gap:5px"><i class="dot" style="background:${tCol(t)}"></i>${esc(tName(t))}</span>`).join("")}${(tr.ct||[]).length?`<span>· ${(tr.ct||[]).map(c=>esc(c.n)).join(", ")}</span>`:""}</div></div>`).join("")
-    :`<div class="card empty"><span class="serif">No trips yet</span>Log a trip — its countries and cities are stamped on everyone who went.</div>`;
-  $("#t-trips").innerHTML=h;
+  const ids=viewIds(),trips=[...S.col.trips.values()].filter(tr=>!ids.length||(tr.who||[]).some(t=>ids.includes(t)));
+  const Y={},first={},undated=[];
+  const yb=y=>Y[y]||(Y[y]={cs:new Map(),trips:[]});
+  for(const x of C){let any=false,f=null;for(const t of ids){const m=mk(t,x.c);if(!m?.v)continue;any=true;for(const y of m.y||[]){const e=yb(y).cs;e.set(x.c,[...(e.get(x.c)||[]),t]);f=f===null?y:Math.min(f,y)}}
+    if(f!==null)first[x.c]=f;else if(any)undated.push(x)}
+  const tripsNoDate=[];for(const tr of trips){if(tr.start)yb(+tr.start.slice(0,4)).trips.push(tr);else tripsNoDate.push(tr)}
+  const years=Object.keys(Y).map(Number).sort((a,b)=>b-a),dis=S.canWrite&&T().length?"":"disabled";
+  let h=banner()+`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><h2 class="serif" style="margin:0;font-size:28px;font-weight:600">Timeline</h2><button class="btn" data-newtrip ${dis}>+ New trip</button></div>`;
+  h+=years.length?`<div class="muted" style="margin-bottom:16px">${years.length} year${years.length>1?"s":""} of travel · since ${years[years.length-1]}</div>`:"";
+  const tripCard=tr=>`<div class="tcard" data-trip="${esc(tr.id)}"><h3>${esc(tr.title||"Untitled trip")}</h3><div class="muted mono" style="font-size:13px">${fmtRange(tr.start,tr.end)}</div>
+    <div style="font-size:22px;margin:6px 0 2px">${(tr.cs||[]).filter(c=>CB[c]).map(flag).join(" ")}</div>
+    <div class="muted" style="display:flex;gap:10px;flex-wrap:wrap;font-size:13px">${(tr.who||[]).filter(tById).map(t=>`<span style="display:flex;align-items:center;gap:5px"><i class="dot" style="background:${tCol(t)}"></i>${esc(tName(t))}</span>`).join("")}${(tr.ct||[]).length?`<span>· ${(tr.ct||[]).map(c=>esc(c.n)).join(", ")}</span>`:""}</div></div>`;
+  if(years.length){h+=`<div class="tl">`+years.map(y=>{const e=Y[y],cs=[...e.cs.keys()].sort((a,b)=>CB[a].n.localeCompare(CB[b].n)),nw=cs.filter(c=>first[c]===y).length;
+      const inTrip=new Set(e.trips.flatMap(tr=>tr.cs||[])),rest=cs.filter(c=>!inTrip.has(c)),nt=e.trips.length;
+      return`<section class="yr"><div class="yrhead"><b>${y}</b><span>${cs.length} countr${cs.length===1?"y":"ies"}${nw?` · ${nw} new`:""}${nt?` · ${nt} trip${nt>1?"s":""}`:""}</span></div>
+        <canvas class="yrmap" data-y="${y}" aria-label="Map of ${y}"></canvas>
+        ${e.trips.sort((a,b)=>String(a.start).localeCompare(String(b.start))).map(tripCard).join("")}
+        ${rest.length?`<div class="flags">${rest.map(c=>`<button class="chip" data-open="${c}">${flag(c)} ${esc(CB[c].n)}${first[c]===y?' <span class="new">NEW</span>':""}${ids.length>1?e.cs.get(c).map(t=>`<i class="dot" style="background:${tCol(t)};width:7px;height:7px"></i>`).join(""):""}</button>`).join("")}</div>`:""}
+        ${e.trips.length&&cs.some(c=>first[c]===y&&inTrip.has(c))?`<div class="muted" style="font-size:13px;margin-top:4px">New this year: ${cs.filter(c=>first[c]===y&&inTrip.has(c)).map(c=>flag(c)+" "+esc(CB[c].n)).join(", ")}</div>`:""}</section>`}).join("")+`</div>`}
+  else h+=`<div class="card empty"><span class="serif">Your timeline is waiting</span>Add the year you visited each country below, or log a trip, and your travels will line up here year by year.</div>`;
+  if(tripsNoDate.length)h+=`<div class="sec">Trips without dates</div>`+tripsNoDate.map(tripCard).join("");
+  if(undated.length)h+=`<div class="card"><h2>Not on the timeline yet<small>${undated.length}</small></h2><div class="muted" style="margin-bottom:6px">Add the year of your first visit to place each country on the timeline.</div>`+
+    undated.map(x=>`<div class="urow"><span class="fl" style="font-size:26px;width:34px">${flag(x.c)}</span><span class="rn" data-open="${x.c}" style="cursor:pointer"><b>${esc(x.n)}</b></span><input type="number" inputmode="numeric" min="1950" max="2100" placeholder="Year" id="uy-${x.c}" aria-label="Year for ${esc(x.n)}" ${dis}><button class="mini" data-uy="${x.c}" ${dis}>Add</button></div>`).join("")+`</div>`;
+  $("#t-trips").innerHTML=h;requestAnimationFrame(drawYearMaps);
 }
+let P2D=null;
+function drawYearMaps(){const cv=$$("canvas.yrmap");if(!cv.length||!S.pathList)return;if(!P2D)P2D=S.pathList.map(([c,d])=>[c,new Path2D(d)]);
+  const probe=document.createElement("i");probe.style.display="none";document.body.appendChild(probe);
+  const cv2=(v,fb)=>{probe.style.color=fb;probe.style.color=`var(${v})`;return getComputedStyle(probe).color||fb};
+  const land=cv2("--land","#DED2B8"),sea=cv2("--sea","#D5DDD9"),bd=cv2("--border","#F7F1E5");probe.remove();const ids=viewIds(),dpr=Math.min(devicePixelRatio||1,2);
+  for(const c of cv){const y=+c.dataset.y,W=c.clientWidth,H=c.clientHeight;if(!W)continue;c.width=W*dpr;c.height=H*dpr;const g=c.getContext("2d");
+    const col={},before={};for(const x of C){const v=[],p=[];for(const t of ids){const m=mk(t,x.c);if(!m?.v)continue;if((m.y||[]).includes(y))v.push(t);else if((m.y||[]).some(z=>z<y))p.push(t)}
+      if(v.length)col[x.c]=colorOf({v,ids});else if(p.length)before[x.c]=1}
+    // frame the year's countries: fit their bounds with padding, never tighter than ~1/7 of the world
+    let bx=Object.keys(col).map(cc=>S.bounds[cc]).filter(Boolean),x0=0,y0=0,x1=1000,y1=MH;
+    if(bx.length){x0=Math.min(...bx.map(b=>b[0][0]));y0=Math.min(...bx.map(b=>b[0][1]));x1=Math.max(...bx.map(b=>b[1][0]));y1=Math.max(...bx.map(b=>b[1][1]));
+      const minW=150,cx=(x0+x1)/2,cy=(y0+y1)/2;let w=Math.max(x1-x0,minW)*1.5,h=Math.max(y1-y0,minW*H/W)*1.5;x0=cx-w/2;x1=cx+w/2;y0=cy-h/2;y1=cy+h/2}
+    const k=Math.max(Math.min(W/(x1-x0),H/(y1-y0)),W/1000)*dpr,ox=c.width/2-k*(x0+x1)/2,oy=c.height/2-k*(y0+y1)/2;
+    g.fillStyle=sea;g.fillRect(0,0,c.width,c.height);g.setTransform(k,0,0,k,ox,oy);
+    g.lineWidth=0.8*dpr/k;g.strokeStyle=bd;
+    for(const [cc,p] of P2D){g.fillStyle=col[cc]||land;g.globalAlpha=1;g.fill(p);if(!col[cc]&&before[cc]){g.fillStyle=colorOf({v:ids.filter(t=>mk(t,cc)?.v),ids})||GOLD;g.globalAlpha=.28;g.fill(p);g.globalAlpha=1}g.stroke(p)}
+    for(const d of S.dots){const f=col[d.c]||(before[d.c]?null:null);if(!f)continue;g.fillStyle=f;g.beginPath();g.arc(d.x,d.y,4.5*dpr/k,0,7);g.fill()}
+    g.setTransform(1,0,0,1,0,0)}}
 function fmtRange(a,b){const f=d=>{if(!d)return"";const x=new Date(d+"T12:00");return isNaN(x)?"":x.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})};return a?(b&&b!==a?f(a)+" – "+f(b):f(a)):"No dates"}
 function renderFamily(){
   const ts=T();let h=banner()+`<h2 class="serif" style="margin:0 0 14px;font-size:28px;font-weight:600">Family</h2>`;
@@ -590,6 +653,8 @@ document.addEventListener("click",e=>{const el=e.target.closest("button,[data-op
     return patchMark(t,c,n=>{if(n.ct.some(x=>x.n===nm))n.ct=n.ct.filter(x=>x.n!==nm);else{n.v=true;n.ct.push(structuredClone(src||{n:nm}))}})}
   if(D.cdel){const c=S.sheet.c;return T().forEach(t=>{if((mk(t.id,c)?.ct||[]).some(x=>x.n===D.cdel))patchMark(t.id,c,n=>{n.ct=n.ct.filter(x=>x.n!==D.cdel)})})}
   if(D.city!==undefined){const r=$("#cRes")._r?.[+D.city];if(r)addCityTo(S.sheet.c,r);else{const v=$("#cIn").value.trim();if(v)addCityTo(S.sheet.c,{n:v})}$("#cIn").value="";$("#cRes").innerHTML="";return}
+  if(D.uy){const c=D.uy,inp=$("#uy-"+c),y=+(inp?.value||0);if(!(y>=1950&&y<=2100))return toast("Enter a year like 2019");
+    const ts=viewIds().filter(t=>mk(t,c)?.v);ts.forEach(t=>patchMark(t,c,n=>{if(!n.y.includes(y)){n.y.push(y);n.y.sort()}}));return toast(CB[c].n+" → "+y)}
   if(D.newtrip!==undefined)return openTrip();
   if(D.trip){return openTrip(D.trip)}
   if(D.dwho){const d=S.draft;d.who=d.who.includes(D.dwho)?d.who.filter(x=>x!==D.dwho):[...d.who,D.dwho];return updateDraft()}
@@ -613,7 +678,16 @@ document.addEventListener("click",e=>{const el=e.target.closest("button,[data-op
 $("#scrim").addEventListener("click",closeSheet);
 $("#meBtn").addEventListener("click",()=>go("family"));
 $("#fab").addEventListener("click",()=>{go("countries");setTimeout(()=>$("#q").focus(),50)});
-$("#fitMine").addEventListener("click",fitMine);$("#fitWorld").addEventListener("click",fitWorld);
+$("#fitMine").addEventListener("click",fitMine);
+function stopPlay(){clearInterval(S.playT);S.playT=null;$("#timePlay").textContent="▶";$("#timePlay").setAttribute("aria-label","Play")}
+function setTime(on){const r=yearsRange();if(on&&!r){toast("Add visit years (Timeline tab) to replay your travels");return}
+  stopPlay();S.timeY=on?r[1]:null;$("#t-map").classList.toggle("timing",on);$("#timeBtn").setAttribute("aria-pressed",on);
+  if(on){const now=new Date().getFullYear();$("#timeR").min=r[0];$("#timeR").max=Math.max(r[1],r[0]+1);}render()}
+$("#timeBtn").addEventListener("click",()=>setTime(S.timeY==null));
+$("#timeR").addEventListener("input",e=>{stopPlay();S.timeY=+e.target.value;render()});
+$("#timePlay").addEventListener("click",()=>{if(S.playT)return stopPlay();const r=yearsRange();if(!r)return;let y=S.timeY>=r[1]?r[0]:S.timeY;S.timeY=y;render();
+  $("#timePlay").textContent="❚❚";$("#timePlay").setAttribute("aria-label","Pause");
+  S.playT=setInterval(()=>{if(S.timeY>=r[1])return stopPlay();S.timeY++;render()},900)});$("#fitWorld").addEventListener("click",fitWorld);
 $("#wishTog").addEventListener("click",()=>{S.showWish=!S.showWish;render()});
 $("#q").addEventListener("input",e=>{S.q=e.target.value;renderList()});
 document.addEventListener("input",async e=>{
@@ -625,6 +699,7 @@ document.addEventListener("change",e=>{if(e.target.id==="nIn"&&S.sheet?.type==="
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.sheet)closeSheet();if(e.key==="Enter"&&e.target.id==="yIn")$("[data-addyear]").click();if(e.key==="Enter"&&e.target.id==="newName")$("[data-addt]").click()});
 const hashTab=()=>location.hash.slice(1).split("&").find(p=>p&&!p.includes("="))||"map";
 window.addEventListener("hashchange",()=>go(hashTab()));
+window.addEventListener("resize",()=>{clearTimeout(S.rz);S.rz=setTimeout(()=>{if(S.tab==="trips")drawYearMaps()},200)});
 
 /* ---------- boot ---------- */
 function setCol(name,snap){S.col[name]=new Map(snap.docs.map(d=>[d.id,{...d.data(),id:d.id}]));if(!snap.metadata.fromCache){S.slow=false;clearTimeout(S.timer)}}
