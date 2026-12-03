@@ -1,7 +1,7 @@
 // Around the World service worker.
 // App files: network first (updates arrive right away), cache when offline.
 // Firebase SDK + fonts: cache first (they never change for a pinned version).
-const CACHE = "our-atlas-v9";
+const CACHE = "our-atlas-v10";
 const SHELL = ["./", "index.html", "lib.js", "countries.json", "world.json", "cities.json", "facts.json", "firebase-config.js", "manifest.webmanifest", "icon-180.png", "icon-192.png"];
 const CDN = ["www.gstatic.com", "fonts.googleapis.com", "fonts.gstatic.com"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });

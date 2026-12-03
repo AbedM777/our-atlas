@@ -98,6 +98,29 @@ main{overflow-y:auto;-webkit-overflow-scrolling:touch;position:relative}
 .tcard::after{content:"";position:absolute;inset:4px;border:1px dashed var(--line);border-radius:12px;pointer-events:none}
 .tcard h3{font:600 17px/1.2 Fraunces,Georgia,serif;margin:0 0 2px}
 .new{font:600 10px Inter,sans-serif;letter-spacing:.02em;background:var(--gold);color:#fff;border-radius:6px;padding:2px 5px}
+.tlsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 12px}
+.tlsum div{background:var(--card);border-radius:14px;padding:10px 8px;text-align:center}
+.tlsum b{display:block;font:600 24px/1.1 Fraunces,Georgia,serif}.tlsum span{font-size:12px;color:var(--ink-soft)}
+.yjump{position:sticky;top:0;z-index:4;background:var(--paper);margin:0 -16px 10px;padding:8px 16px;border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.yjump button{flex:none;min-height:34px;padding:0 12px;border-radius:99px;background:var(--paper-deep);font:500 14px "IBM Plex Mono",monospace}
+.yr2{margin-bottom:16px;background:var(--card);border-radius:20px;overflow:hidden;scroll-margin-top:60px}
+.yh{width:100%;display:flex;align-items:center;gap:12px;padding:14px 16px 10px;text-align:left}
+.yh b{font:600 32px/1 Fraunces,Georgia,serif}
+.yh .st{flex:1;font-size:13px;color:var(--ink-soft);line-height:1.35}
+.yh .chev{transition:transform .2s;color:var(--ink-soft)}.yr2.closed .chev{transform:rotate(-90deg)}
+.yr2.closed .yb{display:none}
+.yb{padding:0 16px 12px}
+.yb .yrmap{aspect-ratio:1000/360;margin-bottom:8px}
+.tblock{border-left:3px solid var(--gold);padding:2px 0 2px 12px;margin:10px 0 6px;cursor:pointer}
+.tblock .th{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.tblock .th b{font:600 16px/1.25 Fraunces,Georgia,serif}
+.tblock .th span{font:13px "IBM Plex Mono",monospace;color:var(--ink-soft)}
+.trow{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid color-mix(in srgb,var(--line) 50%,transparent);cursor:pointer}
+.trow:first-child{border-top:0}
+.trow .fl{font-size:26px;width:34px}
+.trow .nm{flex:1;min-width:0}.trow .nm b{font-weight:500;font-size:15px}
+.trow .nm small{display:block;font-size:12.5px;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who2{display:flex}.who2 i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:600 11px Inter,sans-serif;font-style:normal;color:#fff;border:2px solid var(--card);margin-left:-6px}
 .urow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transparent)}
 .urow input{width:92px;flex:none;padding:9px 10px}
 .urow .mini{min-height:42px;padding:0 14px}
@@ -455,20 +478,26 @@ function renderTrips(){
     if(f!==null)first[x.c]=f;else if(any)undated.push(x)}
   const tripsNoDate=[];for(const tr of trips){if(tr.start)yb(+tr.start.slice(0,4)).trips.push(tr);else tripsNoDate.push(tr)}
   const years=Object.keys(Y).map(Number).sort((a,b)=>b-a),dis=S.canWrite&&T().length?"":"disabled";
-  let h=banner()+`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><h2 class="serif" style="margin:0;font-size:28px;font-weight:600">Timeline</h2><button class="btn" data-newtrip ${dis}>+ New trip</button></div>`;
-  h+=years.length?`<div class="muted" style="margin-bottom:16px">${years.length} year${years.length>1?"s":""} of travel · since ${years[years.length-1]}</div>`:"";
-  const tripCard=tr=>`<div class="tcard" data-trip="${esc(tr.id)}"><h3>${esc(tr.title||"Untitled trip")}</h3><div class="muted mono" style="font-size:13px">${fmtRange(tr.start,tr.end)}</div>
-    <div style="font-size:22px;margin:6px 0 2px">${(tr.cs||[]).filter(c=>CB[c]).map(flag).join(" ")}</div>
-    <div class="muted" style="display:flex;gap:10px;flex-wrap:wrap;font-size:13px">${(tr.who||[]).filter(tById).map(t=>`<span style="display:flex;align-items:center;gap:5px"><i class="dot" style="background:${tCol(t)}"></i>${esc(tName(t))}</span>`).join("")}${(tr.ct||[]).length?`<span>· ${(tr.ct||[]).map(c=>esc(c.n)).join(", ")}</span>`:""}</div></div>`;
-  if(years.length){h+=`<div class="tl">`+years.map(y=>{const e=Y[y],cs=[...e.cs.keys()].sort((a,b)=>CB[a].n.localeCompare(CB[b].n)),nw=cs.filter(c=>first[c]===y).length;
-      const inTrip=new Set(e.trips.flatMap(tr=>tr.cs||[])),rest=cs.filter(c=>!inTrip.has(c)),nt=e.trips.length;
-      return`<section class="yr"><div class="yrhead"><b>${y}</b><span>${cs.length} countr${cs.length===1?"y":"ies"}${nw?` · ${nw} new`:""}${nt?` · ${nt} trip${nt>1?"s":""}`:""}</span></div>
-        <canvas class="yrmap" data-y="${y}" aria-label="Map of ${y}"></canvas>
-        ${e.trips.sort((a,b)=>String(a.start).localeCompare(String(b.start))).map(tripCard).join("")}
-        ${rest.length?`<div class="flags">${rest.map(c=>`<button class="chip" data-open="${c}">${flag(c)} ${esc(CB[c].n)}${first[c]===y?' <span class="new">NEW</span>':""}${ids.length>1?e.cs.get(c).map(t=>`<i class="dot" style="background:${tCol(t)};width:7px;height:7px"></i>`).join(""):""}</button>`).join("")}</div>`:""}
-        ${e.trips.length&&cs.some(c=>first[c]===y&&inTrip.has(c))?`<div class="muted" style="font-size:13px;margin-top:4px">New this year: ${cs.filter(c=>first[c]===y&&inTrip.has(c)).map(c=>flag(c)+" "+esc(CB[c].n)).join(", ")}</div>`:""}</section>`}).join("")+`</div>`}
+  const total=new Set(Object.keys(first)).size;S.ycol=S.ycol||new Set();
+  const who=list=>`<span class="who2">${list.map(t=>`<i style="background:${tCol(t)}" title="${esc(tName(t))}">${esc(String(tName(t)).slice(0,1).toUpperCase())}</i>`).join("")}</span>`;
+  const short=(a,b)=>{const d=x=>new Date(x+"T12:00");if(!a)return"";const A=d(a);if(!b||b===a)return A.toLocaleDateString("en-GB",{day:"numeric",month:"short"});const B=d(b);
+    return A.getMonth()===B.getMonth()?`${A.getDate()}–${B.getDate()} ${A.toLocaleDateString("en-GB",{month:"short"})}`:`${A.toLocaleDateString("en-GB",{day:"numeric",month:"short"})} – ${B.toLocaleDateString("en-GB",{day:"numeric",month:"short"})}`};
+  const row=(c,y,t,sub)=>`<div class="trow" data-open="${c}"><span class="fl">${flag(c)}</span><span class="nm"><b>${esc(CB[c].n)}</b>${first[c]===y?' <span class="new">NEW</span>':""}<small>${sub||CONT[CB[c].k]||""}</small></span>${ids.length>1?who(t):""}</div>`;
+  let h=banner()+`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><h2 class="serif" style="margin:0;font-size:28px;font-weight:600">Timeline</h2><button class="btn" data-newtrip ${dis}>+ New trip</button></div>`;
+  if(years.length){
+    h+=`<div class="tlsum"><div><b>${years.length}</b><span>years</span></div><div><b>${total}</b><span>countries dated</span></div><div><b>${years[years.length-1]}</b><span>first trip</span></div></div>`;
+    h+=`<div class="yjump" role="navigation" aria-label="Jump to year">${years.map(y=>`<button data-yj="${y}">${y}</button>`).join("")}</div>`;
+    h+=years.map(y=>{const e=Y[y],cs=[...e.cs.keys()],nw=cs.filter(c=>first[c]===y).length,nt=e.trips.length,closed=S.ycol.has(y);
+      const tripsS=e.trips.sort((a,b)=>String(b.start).localeCompare(String(a.start)));const inTrip=new Set(tripsS.flatMap(tr=>tr.cs||[]));
+      const rest=cs.filter(c=>!inTrip.has(c)).sort((a,b)=>CB[a].n.localeCompare(CB[b].n));
+      const body=tripsS.map(tr=>{const tcs=(tr.cs||[]).filter(c=>CB[c]);return`<div class="tblock" data-trip="${esc(tr.id)}"><div class="th"><b>${esc(tr.title||"Trip")}</b><span>${short(tr.start,tr.end)}</span></div>
+          ${tcs.map(c=>row(c,y,(tr.who||[]).filter(t=>ids.includes(t)),(tr.ct||[]).filter(x=>x.c===c).map(x=>esc(x.n)).join(", "))).join("")}</div>`}).join("")+
+        (rest.length?`<div style="margin-top:${tripsS.length?10:0}px">${rest.map(c=>row(c,y,e.cs.get(c))).join("")}</div>`:"");
+      return`<section class="yr2${closed?" closed":""}" id="y-${y}"><button class="yh" data-yt="${y}" aria-expanded="${!closed}"><b>${y}</b><span class="st">${cs.length} countr${cs.length===1?"y":"ies"}${nw?` · ${nw} new`:""}${nt?`<br>${nt} trip${nt>1?"s":""}`:""}</span>
+        <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="yb"><canvas class="yrmap" data-y="${y}" aria-label="Map of ${y}"></canvas>${body}</div></section>`}).join("")}
   else h+=`<div class="card empty"><span class="serif">Your timeline is waiting</span>Add the year you visited each country below, or log a trip, and your travels will line up here year by year.</div>`;
-  if(tripsNoDate.length)h+=`<div class="sec">Trips without dates</div>`+tripsNoDate.map(tripCard).join("");
+  if(tripsNoDate.length)h+=`<div class="sec">Trips without dates</div>`+tripsNoDate.map(tr=>`<div class="tcard" data-trip="${esc(tr.id)}"><h3>${esc(tr.title||"Untitled trip")}</h3></div>`).join("");
   if(undated.length)h+=`<div class="card"><h2>Not on the timeline yet<small>${undated.length}</small></h2><div class="muted" style="margin-bottom:6px">Add the year of your first visit to place each country on the timeline.</div>`+
     undated.map(x=>`<div class="urow"><span class="fl" style="font-size:26px;width:34px">${flag(x.c)}</span><span class="rn" data-open="${x.c}" style="cursor:pointer"><b>${esc(x.n)}</b></span><input type="number" inputmode="numeric" min="1950" max="2100" placeholder="Year" id="uy-${x.c}" aria-label="Year for ${esc(x.n)}" ${dis}><button class="mini" data-uy="${x.c}" ${dis}>Add</button></div>`).join("")+`</div>`;
   $("#t-trips").innerHTML=h;requestAnimationFrame(drawYearMaps);
@@ -655,6 +684,8 @@ document.addEventListener("click",e=>{const el=e.target.closest("button,[data-op
   if(D.city!==undefined){const r=$("#cRes")._r?.[+D.city];if(r)addCityTo(S.sheet.c,r);else{const v=$("#cIn").value.trim();if(v)addCityTo(S.sheet.c,{n:v})}$("#cIn").value="";$("#cRes").innerHTML="";return}
   if(D.uy){const c=D.uy,inp=$("#uy-"+c),y=+(inp?.value||0);if(!(y>=1950&&y<=2100))return toast("Enter a year like 2019");
     const ts=viewIds().filter(t=>mk(t,c)?.v);ts.forEach(t=>patchMark(t,c,n=>{if(!n.y.includes(y)){n.y.push(y);n.y.sort()}}));return toast(CB[c].n+" → "+y)}
+  if(D.yt){const y=+D.yt;S.ycol=S.ycol||new Set();S.ycol.has(y)?S.ycol.delete(y):S.ycol.add(y);const sec=$("#y-"+y);sec.classList.toggle("closed");el.setAttribute("aria-expanded",!S.ycol.has(y));if(!S.ycol.has(y))requestAnimationFrame(drawYearMaps);return}
+  if(D.yj){const sec=$("#y-"+D.yj);if(sec){if(S.ycol?.has(+D.yj)){S.ycol.delete(+D.yj);sec.classList.remove("closed");requestAnimationFrame(drawYearMaps)}sec.scrollIntoView({behavior:"smooth",block:"start"})}return}
   if(D.newtrip!==undefined)return openTrip();
   if(D.trip){return openTrip(D.trip)}
   if(D.dwho){const d=S.draft;d.who=d.who.includes(D.dwho)?d.who.filter(x=>x!==D.dwho):[...d.who,D.dwho];return updateDraft()}
