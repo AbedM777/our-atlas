@@ -407,7 +407,7 @@ function sizeLabels(z=Math.max(K/K0,1),lz=Math.log2(z)){
       put(t,z>=2&&(dot?z>=4.5:+t.dataset.w*K>=w*.85),+t.getAttribute("x")*K,y*K,w,h,fsC)}};
   const doCities=()=>{for(const t of ct){const w=t.textContent.length*fsT*.56,h=fsT*1.25,y=+t.dataset.y-(cr+fsT*.8)/K;t.setAttribute("y",y);
       put(t,z>=4.5,+t.getAttribute("x")*K,y*K,w,h,fsT)}};
-  if(z>=7){doCities();doCountries()}else{doCountries();doCities()}}
+  doCountries();doCities()}
 function paintMap(){
   if(!proj)return;
   for(const p of $$("#cg path[data-c],#pg path[data-c]")){const f=fillOf(p.dataset.c,!p.closest("#pg"));p.style.fill=f?(f==="url(#hatch)"&&p.closest("#pg")?"url(#hatch2)":f):""}
@@ -420,7 +420,6 @@ function paintMap(){
     return`<text class="off" x="${p[0]}" y="${p[1]}" data-y="${p[1]}" data-d="${dot?1:0}" data-w="${b?b[1][0]-b[0][0]:0}">${esc(x.n)}</text>`}).join("");
   $("#ctg").innerHTML=[...cm.values()].map(e=>{const p=proj([e.ct.lo,e.ct.la]);if(!p)return"";const col=colorOf({v:e.v,ids})||GOLD;
     return`<circle class="cring" cx="${p[0]}" cy="${p[1]}" r="${((ZS.cr||3)+3.5)/K}" stroke="${col}"/><circle class="cdot" data-c="${e.c}" cx="${p[0]}" cy="${p[1]}" r="${(ZS.cr||3)/K}" fill="${col}"><title>${esc(e.ct.n)}</title></circle>`}).join("");
-  $("#lg").insertAdjacentHTML("beforeend",[...cm.values()].map(e=>{const p=proj([e.ct.lo,e.ct.la]);return p?`<text class="cl off" data-k="1" x="${p[0]}" y="${p[1]}" data-y="${p[1]}">${esc(e.ct.n)}</text>`:""}).join(""));
   applyZoom();
 }
 
