@@ -160,6 +160,13 @@ main{overflow-y:auto;-webkit-overflow-scrolling:touch;position:relative}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 .chip .x{opacity:.6;margin-left:2px}
 .chips .chip{flex:none}.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.fbars{display:flex;align-items:flex-end;gap:5px;padding-top:6px;overflow-x:auto;scrollbar-width:none}
+.fbar{flex:1 0 26px;max-width:44px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;padding:0;min-height:44px}
+.fbar .n{font-size:12px;color:var(--ink-soft)}.fbar .yl{font-size:12px}
+.stk{width:100%;display:flex;flex-direction:column-reverse;align-items:center;gap:1px;padding:4px 0;border-radius:8px 8px 3px 3px;line-height:1.15}
+.stk i{font-style:normal;display:block}
+.fbar:active .stk{filter:brightness(1.12)}
+.ylist .trow{border-top:1px solid color-mix(in srgb,var(--line) 50%,transparent)}
 .years{display:flex;align-items:flex-end;gap:6px;height:120px;padding-top:6px}
 .years div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;font-size:12px;height:100%}
 .years i{width:100%;max-width:28px;border-radius:6px 6px 2px 2px;background:var(--gold);display:block}
@@ -490,14 +497,16 @@ function renderPassport(st){
       <text x="170" y="104" text-anchor="middle" class="vlab" fill="${GOLD}">${both}</text>
       <text x="258" y="104" text-anchor="middle" class="vlab" fill="${tCol(b)}">${ob}</text></svg>
     <div class="muted" style="display:flex;justify-content:space-between;width:100%;max-width:340px"><span>Only ${esc(tName(a))}</span><span>Both</span><span>Only ${esc(tName(b))}</span></div></div>`}
-  const yr={};for(const x of C){let f=null;for(const t of ids){const y=mk(t,x.c)?.y;if(y&&y.length){const m=Math.min(...y);f=f===null?m:Math.min(f,m)}}if(f)yr[f]=(yr[f]||0)+1}
-  const vy={};for(const x of C){const seen=new Set();for(const t of ids)for(const y of mk(t,x.c)?.v?(mk(t,x.c).y||[]):[])seen.add(y);for(const y of seen)vy[y]=(vy[y]||0)+1}
-  const vys=Object.keys(vy).map(Number).sort();
-  if(vys.length){const mx=Math.max(...Object.values(vy)),list=vys.slice(-12);
-    h+=`<div class="card"><h2>Countries visited by year</h2><div class="years">${list.map(y=>`<div><span class="mono">${vy[y]}</span><i style="height:${vy[y]/mx*80}%;background:${col}"></i><span class="mono">'${String(y).slice(2)}</span></div>`).join("")}</div><div class="muted" style="margin-top:6px">Every country you were in that year, including return visits</div></div>`}
-  const ys=Object.keys(yr).map(Number).sort();
-  if(ys.length){const mx=Math.max(...Object.values(yr));const list=ys.slice(-12);
-    h+=`<div class="card"><h2>New countries by year</h2><div class="years">${list.map(y=>`<div><span class="mono">${yr[y]}</span><i style="height:${yr[y]/mx*80}%"></i><span class="mono">'${String(y).slice(2)}</span></div>`).join("")}</div></div>`}
+  const newY={},visY={};
+  for(const x of C){let f=null;const seen=new Set();for(const t of ids){const m=mk(t,x.c);if(!m?.v)continue;for(const y of m.y||[]){seen.add(y);f=f===null?y:Math.min(f,y)}}
+    if(f!==null)(newY[f]=newY[f]||[]).push(x.c);for(const y of seen)(visY[y]=visY[y]||[]).push(x.c)}
+  S.ybars={v:visY,n:newY};
+  const bars=(key,map,color,title,note)=>{const ys=Object.keys(map).map(Number).sort().slice(-12);if(!ys.length)return"";
+    const mx=Math.max(...ys.map(y=>map[y].length)),fs=mx>9?12:mx>6?14:16;
+    return`<div class="card"><h2>${title}</h2><div class="fbars">${ys.map(y=>{const cs=map[y].slice().sort((a,b)=>CB[a].n.localeCompare(CB[b].n));
+      return`<button class="fbar" data-yb="${key}:${y}" aria-label="${y}: ${cs.length} countr${cs.length===1?"y":"ies"}"><span class="mono n">${cs.length}</span><span class="stk" style="background:${color};font-size:${fs}px">${cs.map(c=>`<i>${flag(c)}</i>`).join("")}</span><span class="mono yl">'${String(y).slice(2)}</span></button>`}).join("")}</div>${note?`<div class="muted" style="margin-top:6px">${note}</div>`:""}</div>`};
+  h+=bars("v",visY,col,"Countries visited by year","Every country you were in that year, including return visits · tap a bar");
+  h+=bars("n",newY,GOLD,"New countries by year","First visits only · tap a bar");
   h+=`<div class="card"><h2>Wishlist<small>${st.wish.length}</small></h2>${st.wish.length?`<div class="flags">${st.wish.map(x=>`<button class="chip" data-open="${x.c}">${flag(x.c)} ${esc(x.n)}</button>`).join("")}</div>`:`<div class="muted">Tap ♡ on any country to add it here.</div>`}</div>`;
   h+=`<div class="card"><h2>Countries<small>${st.vis.length}</small></h2>${st.vis.length?`<div class="flags">${st.vis.map(x=>`<button class="chip" data-open="${x.c}">${flag(x.c)} ${esc(x.n)}</button>`).join("")}</div>`:`<div class="empty"><span class="serif">Your atlas is blank</span>Add the countries you've been to.<br><br><button class="btn" data-go="countries">Add countries</button></div>`}</div>`;
   $("#t-passport").innerHTML=h;
@@ -734,6 +743,9 @@ document.addEventListener("click",e=>{const el=e.target.closest("button,[data-op
     const ts=viewIds().filter(t=>mk(t,c)?.v);ts.forEach(t=>patchMark(t,c,n=>{if(!n.y.includes(y)){n.y.push(y);n.y.sort()}}));return toast(CB[c].n+" → "+y)}
   if(D.yt){const y=+D.yt;S.ycol=S.ycol||new Set();S.ycol.has(y)?S.ycol.delete(y):S.ycol.add(y);const sec=$("#y-"+y);sec.classList.toggle("closed");el.setAttribute("aria-expanded",!S.ycol.has(y));if(!S.ycol.has(y))requestAnimationFrame(drawYearMaps);return}
   if(D.yj){const sec=$("#y-"+D.yj);if(sec){if(S.ycol?.has(+D.yj)){S.ycol.delete(+D.yj);sec.classList.remove("closed");requestAnimationFrame(drawYearMaps)}sec.scrollIntoView({behavior:"smooth",block:"start"})}return}
+  if(D.yb){const [k,y]=D.yb.split(":"),cs=(S.ybars?.[k]?.[y]||[]).slice().sort((a,b)=>CB[a].n.localeCompare(CB[b].n)),ids=viewIds();S.sheet={type:"year"};
+    openSheet(`<div class="shead"><div><h2>${esc(y)}</h2><div class="muted">${cs.length} ${k==="n"?"new ":""}countr${cs.length===1?"y":"ies"}</div></div><button class="close" data-close aria-label="Close">${ICON.x}</button></div>
+     <div class="ylist">${cs.map(c=>{const w=ids.filter(t=>(mk(t,c)?.y||[]).includes(+y));return`<div class="trow" data-open="${c}"><span class="fl" style="font-size:34px;width:46px">${flag(c)}</span><span class="nm"><b style="font-size:17px">${esc(CB[c].n)}</b><small>${CONT[CB[c].k]||""}</small></span>${ids.length>1?`<span class="who2">${w.map(t=>`<i style="background:${tCol(t)}">${esc(String(tName(t)).slice(0,1).toUpperCase())}</i>`).join("")}</span>`:""}</div>`}).join("")}</div>`);return}
   if(D.newtrip!==undefined)return openTrip();
   if(D.trip){return openTrip(D.trip)}
   if(D.dwho){const d=S.draft;d.who=d.who.includes(D.dwho)?d.who.filter(x=>x!==D.dwho):[...d.who,D.dwho];return updateDraft()}
