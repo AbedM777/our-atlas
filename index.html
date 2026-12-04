@@ -759,7 +759,7 @@ $("#scrim").addEventListener("click",closeSheet);
 $("#meBtn").addEventListener("click",()=>go("family"));
 $("#fab").addEventListener("click",()=>{go("countries");setTimeout(()=>$("#q").focus(),50)});
 $("#fitMine").addEventListener("click",fitMine);
-function stopPlay(){clearInterval(S.playT);S.playT=null;$("#timePlay").textContent="▶";$("#timePlay").setAttribute("aria-label","Play")}
+function stopPlay(){clearTimeout(S.playT);S.playT=null;$("#timePlay").textContent="▶";$("#timePlay").setAttribute("aria-label","Play")}
 function setTime(on){const r=yearsRange();if(on&&!r){toast("Add visit years (Timeline tab) to replay your travels");return}
   stopPlay();S.timeY=on?r[1]:null;$("#t-map").classList.toggle("timing",on);$("#timeBtn").setAttribute("aria-pressed",on);
   if(on){const now=new Date().getFullYear();$("#timeR").min=r[0];$("#timeR").max=Math.max(r[1],r[0]+1);}render()}
@@ -767,7 +767,9 @@ $("#timeBtn").addEventListener("click",()=>setTime(S.timeY==null));
 $("#timeR").addEventListener("input",e=>{stopPlay();S.timeY=+e.target.value;render()});
 $("#timePlay").addEventListener("click",()=>{if(S.playT)return stopPlay();const r=yearsRange();if(!r)return;let y=S.timeY>=r[1]?r[0]:S.timeY;S.timeY=y;render();
   $("#timePlay").textContent="❚❚";$("#timePlay").setAttribute("aria-label","Pause");
-  S.playT=setInterval(()=>{if(S.timeY>=r[1])return stopPlay();S.timeY++;render()},900)});$("#fitWorld").addEventListener("click",fitWorld);
+  const busy=y=>{const ids=viewIds();for(const m of S.col.marks.values())if(ids.includes(m.t)&&m.v&&(m.y||[]).includes(y))return true;return false};
+  const step=()=>{if(S.timeY>=r[1])return stopPlay();S.timeY++;render();S.playT=setTimeout(step,busy(S.timeY)?1000:180)};
+  S.playT=setTimeout(step,busy(S.timeY)?1000:180)});$("#fitWorld").addEventListener("click",fitWorld);
 $("#wishTog").addEventListener("click",()=>{S.showWish=!S.showWish;render()});
 $("#q").addEventListener("input",e=>{S.q=e.target.value;renderList()});
 document.addEventListener("input",async e=>{
