@@ -52,9 +52,9 @@ main{overflow-y:auto;-webkit-overflow-scrolling:touch;position:relative}
 .sphere{fill:var(--sea)}.grat{fill:none;stroke:var(--line);stroke-width:.5;vector-effect:non-scaling-stroke;opacity:.45;stroke-dasharray:2 3}
 #cg path,#pg path{stroke:var(--border);stroke-width:.6;vector-effect:non-scaling-stroke;fill:var(--land);transition:fill .25s}
 #cg path[data-c]{cursor:pointer}
-.mdot{stroke:var(--border);stroke-width:1;vector-effect:non-scaling-stroke}
+.mdot{stroke:var(--border);stroke-width:.6;vector-effect:non-scaling-stroke}
 #lg text{font-family:Inter,system-ui,sans-serif;font-weight:600;fill:var(--ink);stroke:var(--paper);stroke-linejoin:round;paint-order:stroke;text-anchor:middle;dominant-baseline:central;pointer-events:none}
-.cdot{stroke:#fff;stroke-width:1;vector-effect:non-scaling-stroke;pointer-events:none}
+.cdot{stroke:rgba(255,255,255,.85);stroke-width:.5;vector-effect:non-scaling-stroke;pointer-events:none}
 .cdot.big{filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.45))}
 .chit{fill:transparent;cursor:pointer}
 .pintip{position:absolute;z-index:5;transform:translate(-50%,calc(-100% - 14px));background:var(--card);border-radius:14px;box-shadow:0 4px 16px #0003;padding:10px 12px 10px 14px;min-width:150px;max-width:240px;pointer-events:auto}
@@ -402,21 +402,23 @@ let zRaf=0;
 function sizeDots(){if(!zRaf)zRaf=requestAnimationFrame(()=>{zRaf=0;applyZoom()})}
 const ZS={};
 function applyZoom(){const z=Math.max(K/K0,1),lz=Math.log2(z);
-  ZS.cr=Math.min(1.5+lz*1.6,7);ZS.mr=Math.min(1.8+lz*1.2,6);const sw=Math.max(.6,Math.min(2,ZS.cr*.4))+"px",big=ZS.cr>=3.2;
-  const ring=Math.max(0,Math.min((z-2.2)/2.5,1))*.55;
+  const g=Math.max(0,lz-1.4);                       // stays flat until ~2.6x zoom, then grows
+  ZS.cr=Math.min(1.3+g*1.35,6);ZS.mr=Math.min(1.6+g*1.1,5);
+  const sw=(ZS.cr<2.4?.5:Math.min(1.6,ZS.cr*.3))+"px",big=ZS.cr>=4;
+  const ring=Math.max(0,Math.min((z-6)/3,1))*.5;
   for(const d of $$("#dg circle"))d.setAttribute("r",ZS.mr/K);
   for(const d of $$("#ctg .cdot")){d.setAttribute("r",ZS.cr/K);d.style.strokeWidth=sw;d.classList.toggle("big",big)}
   for(const d of $$("#ctg .chit"))d.setAttribute("r",Math.max(ZS.cr+6,12)/K);
   for(const d of $$("#ctg .cring")){d.setAttribute("r",(ZS.cr+3.5)/K);d.style.opacity=ring}
   sizeLabels(z,lz)}
 function sizeLabels(z=Math.max(K/K0,1),lz=Math.log2(z)){
-  const fsC=Math.min(10+lz*1.5,15),fsT=Math.min(10+Math.max(lz-2,0)*1.4,13.5),mr=ZS.mr||3,cr=ZS.cr||3;
+  const fsC=Math.min(10+Math.max(lz-1.8,0)*1.6,15),fsT=Math.min(10+Math.max(lz-2,0)*1.4,13.5),mr=ZS.mr||3,cr=ZS.cr||3;
   const all=$$("#lg text"),cs=[],ct=[];for(const t of all)(t.dataset.k==="1"?ct:cs).push(t);
   const placed=[],hit=(x,y,w,h)=>placed.some(p=>Math.abs(p.x-x)<(p.w+w)/2+2&&Math.abs(p.y-y)<(p.h+h)/2),
     put=(t,show,x,y,w,h,fs)=>{if(show&&!hit(x,y,w,h)){placed.push({x,y,w,h});t.classList.remove("off");t.style.fontSize=fs/K+"px";t.style.strokeWidth=fs*.3/K+"px"}else t.classList.add("off")};
   const doCountries=()=>{cs.sort((a,b)=>+b.dataset.w-+a.dataset.w);for(const t of cs){const dot=t.dataset.d==="1",w=t.textContent.length*fsC*.58,h=fsC*1.25;
       const y=dot?+t.dataset.y-(mr+fsC*.75)/K:+t.dataset.y;if(dot)t.setAttribute("y",y);
-      put(t,z>=2&&(dot?z>=4.5:+t.dataset.w*K>=w*.85),+t.getAttribute("x")*K,y*K,w,h,fsC)}};
+      put(t,z>=3.5&&(dot?z>=6:+t.dataset.w*K>=w*.85),+t.getAttribute("x")*K,y*K,w,h,fsC)}};
   const doCities=()=>{for(const t of ct){const w=t.textContent.length*fsT*.56,h=fsT*1.25,y=+t.dataset.y-(cr+fsT*.8)/K;t.setAttribute("y",y);
       put(t,z>=4.5,+t.getAttribute("x")*K,y*K,w,h,fsT)}};
   doCountries();doCities()}
