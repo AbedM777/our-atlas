@@ -135,11 +135,59 @@ main{overflow-y:auto;-webkit-overflow-scrolling:touch;position:relative}
 .urow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transparent)}
 .urow input{width:92px;flex:none;padding:9px 10px}
 .urow .mini{min-height:42px;padding:0 14px}
-#timebar{position:absolute;left:12px;right:84px;bottom:14px;z-index:3;background:var(--card);border-radius:18px;box-shadow:0 2px 12px #0003;padding:8px 12px;display:none;align-items:center;gap:10px}
-#t-map.timing #timebar{display:flex}#t-map.timing .legend{bottom:86px}
-#timebar b{font:600 26px/1 Fraunces,Georgia,serif;min-width:62px;text-align:center}
-#timebar input[type=range]{flex:1;accent-color:var(--terracotta);padding:0;border:0;background:none;height:32px}
-#timebar button{width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;flex:none}
+#timebar{position:absolute;left:12px;right:12px;bottom:14px;z-index:4;background:var(--card);border-radius:22px;box-shadow:0 6px 24px #0004;padding:8px 10px;display:none;align-items:center;gap:10px}
+#t-map.timing #timebar{display:flex;animation:rise .45s cubic-bezier(.2,.8,.2,1)}
+#t-map.timing .legend,#t-map.timing #fab,#t-map.timing #topRow,#t-map.timing #layerSeg,#t-map.timing #ctg,#t-map.timing #pinTip{display:none!important}
+.tplay{width:48px;height:48px;border-radius:50%;background:var(--terracotta);color:#fff;display:grid;place-items:center;flex:none;box-shadow:0 2px 8px #b0432c55}
+.tplay svg{width:20px;height:20px}
+.texit{width:40px;height:40px;border-radius:50%;background:var(--paper-deep);display:grid;place-items:center;flex:none;color:var(--ink-soft)}
+.ttrack{position:relative;flex:1;height:48px;min-width:0}
+.ttrack .ln,.ttrack .pg{position:absolute;left:12px;top:19px;height:4px;border-radius:2px}
+.ttrack .ln{right:12px;background:var(--line)}
+.ttrack .pg{background:var(--terracotta);width:0;transition:width .9s cubic-bezier(.4,0,.2,1)}
+.tk{position:absolute;top:21px;width:30px;height:30px;transform:translate(-50%,-50%);display:grid;place-items:center;padding:0}
+.tk::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--card);border:2px solid var(--ink-soft);transition:all .3s}
+.tk.done::after{background:var(--terracotta);border-color:var(--terracotta)}
+.tk.cur::after{width:16px;height:16px;background:var(--terracotta);border-color:var(--card);box-shadow:0 0 0 3px var(--terracotta)}
+.tlab{position:absolute;top:34px;font:500 11px "IBM Plex Mono",monospace;color:var(--ink-soft);transform:translateX(-50%);white-space:nowrap;transition:color .3s}
+.tlab.cur{color:var(--ink);font-weight:600}
+.tcap{position:absolute;top:12px;left:12px;right:68px;z-index:4;background:var(--card);border-radius:22px;box-shadow:0 6px 24px #0003;padding:12px 16px 12px;display:none;overflow:hidden}
+#t-map.timing .tcap{display:block;animation:drop .45s cubic-bezier(.2,.8,.2,1)}
+.tcrow{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.tcyear{font:600 46px/1 Fraunces,Georgia,serif;letter-spacing:-.01em;overflow:hidden;height:48px}
+.tcyear span{display:inline-block}
+.tcyear span.roll{animation:roll .55s cubic-bezier(.2,.8,.2,1)}
+.tccount{text-align:right;line-height:1.1}
+.tccount b{display:block;font:600 26px/1 Fraunces,Georgia,serif;color:var(--terracotta)}
+.tccount span{font-size:12px;color:var(--ink-soft)}
+.tcsub{font-size:14px;color:var(--ink-soft);margin-top:6px;min-height:20px}
+.tcflags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;max-height:76px;overflow:hidden}
+.tcflags span{display:inline-flex;align-items:center;gap:5px;background:var(--paper-deep);border-radius:99px;padding:3px 10px 3px 6px;font-size:13px;animation:chip .45s cubic-bezier(.2,.8,.2,1) both}
+.tcflags span.nw{background:color-mix(in srgb,var(--gold) 22%,var(--paper-deep))}
+.tcflags span i{font-style:normal;font-size:16px}
+.tcbar{height:3px;border-radius:2px;background:var(--line);margin-top:10px;overflow:hidden}
+.tcbar i{display:block;height:100%;width:0;background:var(--terracotta)}
+.tcbar i.run{animation:hold linear forwards}
+@keyframes rise{from{transform:translateY(30px);opacity:0}}
+@keyframes drop{from{transform:translateY(-20px);opacity:0}}
+@keyframes roll{from{transform:translateY(70%);opacity:0}}
+@keyframes chip{from{transform:translateY(8px) scale(.9);opacity:0}}
+@keyframes hold{to{width:100%}}
+#fx{pointer-events:none}
+.arc{fill:none;stroke-width:2;stroke-linecap:round;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1s cubic-bezier(.4,0,.2,1) forwards}
+.arc.old{animation:none;stroke-dashoffset:0;opacity:.0;transition:opacity .6s}
+.home{fill:var(--ink);stroke:var(--card);stroke-width:2;vector-effect:non-scaling-stroke}
+.rip{fill:none;stroke-width:2.5;vector-effect:non-scaling-stroke;transform-box:fill-box;transform-origin:center;opacity:0;animation:rip 1.1s ease-out forwards}
+.lnd{transform-box:fill-box;transform-origin:center;stroke:#fff;stroke-width:1.5;vector-effect:non-scaling-stroke;opacity:0;animation:lnd .6s cubic-bezier(.2,.8,.2,1.4) forwards}
+#cg path.pop{animation:pop 1.3s ease-out both}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes rip{0%{transform:scale(.15);opacity:.95}100%{transform:scale(1);opacity:0}}
+@keyframes lnd{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes pop{0%{stroke:var(--border);stroke-width:.6px}25%{stroke:#fff;stroke-width:2.6px;filter:brightness(1.35)}100%{stroke:var(--border);stroke-width:.6px;filter:none}}
+@media (prefers-reduced-motion:reduce){.arc,.rip,.lnd,#cg path.pop,.tcflags span,.tcyear span.roll,#t-map.timing #timebar,#t-map.timing .tcap{animation:none!important}.arc{stroke-dashoffset:0}.lnd{opacity:1}}
+.lseg{display:flex;gap:2px;padding:3px;background:var(--card);border-radius:12px;box-shadow:0 2px 10px #0002}
+.lseg button{min-height:34px;padding:0 11px;border-radius:9px;font-size:13px;font-weight:500;color:var(--ink-soft)}
+.lseg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 .ctrl button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 .count{font-size:13px;color:var(--ink-soft);padding:4px 0 2px}
 .big{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;text-align:center}
@@ -218,7 +266,7 @@ main{overflow-y:auto;-webkit-overflow-scrolling:touch;position:relative}
 .city b{flex:1;font-weight:500}
 .mini{min-height:34px;min-width:34px;padding:0 10px;border-radius:99px;font-size:13px;font-weight:600;background:var(--paper-deep)}
 .mini[aria-pressed=true]{color:#fff}
-#toast{position:fixed;left:50%;top:calc(var(--safe-t) + 176px);transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+#toast{position:fixed;left:50%;top:calc(var(--safe-t) + 226px);transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
 #toast.on{opacity:1}
 .fam{display:flex;align-items:center;gap:12px}
 .av{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:#fff;font:600 20px Fraunces,serif;flex:none}
@@ -250,11 +298,18 @@ ol.steps{padding-left:20px;margin:6px 0}ol.steps li{margin:6px 0}
 <main id="main">
   <section class="tab" id="t-map">
     <div id="mapWrap"><svg id="mapSvg" role="img" aria-label="World map of visited countries"></svg></div>
-    <div class="float" style="top:12px;left:12px;right:12px;justify-content:space-between">
+    <div class="float" id="topRow" style="top:12px;left:12px;right:12px;justify-content:space-between">
       <span class="pill" id="mapStat">Loading map…</span>
       <span style="display:flex;gap:8px">
         <button class="pill" id="wishTog" aria-pressed="true">♡ Wishlist</button>
       </span>
+    </div>
+    <div class="float lseg" id="layerSeg" style="top:62px;left:12px" role="group" aria-label="Show on map">
+      <button data-layer="all" aria-pressed="true">All</button><button data-layer="countries" aria-pressed="false">Countries</button><button data-layer="cities" aria-pressed="false">Cities</button>
+    </div>
+    <div class="tcap" id="tcap" aria-live="polite">
+      <div class="tcrow"><div class="tcyear"><span id="tcYear">—</span></div><div class="tccount"><b id="tcCount">0</b><span id="tcCountL">countries</span></div></div>
+      <div class="tcsub" id="tcSub"></div><div class="tcflags" id="tcFlags"></div><div class="tcbar"><i id="tcBar"></i></div>
     </div>
     <div class="float" style="top:62px;right:12px">
       <div class="ctrl">
@@ -265,7 +320,7 @@ ol.steps{padding-left:20px;margin:6px 0}ol.steps li{margin:6px 0}
     </div>
     <div class="legend" id="legend"></div>
     <div class="pintip" id="pinTip" hidden role="dialog" aria-label="City"></div>
-    <div id="timebar" role="group" aria-label="Replay through the years"><button id="timePlay" aria-label="Play">▶</button><b id="timeY">—</b><input type="range" id="timeR" min="2000" max="2026" step="1" aria-label="Year"></div>
+    <div id="timebar" role="group" aria-label="Replay through the years"><button id="timePlay" class="tplay" aria-label="Play"></button><div class="ttrack" id="ttrack"></div><button id="timeExit" class="texit" aria-label="Close replay"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <button class="fab float" id="fab" style="right:16px;bottom:16px" aria-label="Add countries">
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
     </button>
@@ -314,7 +369,7 @@ const GOLD="#B8873D",MIX="#8A6A5C";
 const PAL=["#B0432C","#3C6E71","#B8873D","#7A4E6E","#6B7A3A","#4B5468"];
 const CONT={EU:"Europe",AS:"Asia",AF:"Africa",NA:"N. America",SA:"S. America",OC:"Oceania",AN:"Antarctica"};
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const S={tab:"map",view:LS.get("atlas-view"),col:{travelers:new Map(),marks:new Map(),trips:new Map(),notes:new Map()},
+const S={layer:LS.get("atlas-layer")||"all",tab:"map",view:LS.get("atlas-view"),col:{travelers:new Map(),marks:new Map(),trips:new Map(),notes:new Map()},
   uid:null,me:null,canWrite:true,mode:"loading",slow:false,filter:"all",cont:"",q:"",showWish:true,sheet:null,draft:null,db:null};
 let FACTS=null,C=[],CB={},CITIES=null,citiesP=null,K=1,K0=1,MH=507,proj,gp,zm,svgSel;
 const ICON={flag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 3.5L16 11H5"/></svg>',
@@ -373,7 +428,7 @@ function needTraveler(){toast("Add a traveler first");go("family")}
 
 /* ---------- map ---------- */
 function buildMap(world){
-  proj=L.geoMiller().rotate([-11,0]);proj.fitWidth(1000,{type:"Sphere"});{const y0=proj([-11,84])[1],y1=proj([-11,-58])[1],t=proj.translate();proj.translate([t[0],t[1]-y0]);MH=y1-y0;proj.clipExtent([[0,0],[1000,MH]])}gp=L.geoPath(proj);
+  proj=L.geoMercator().rotate([-11,0]);proj.fitWidth(1000,{type:"Sphere"});{const y0=proj([-11,84])[1],y1=proj([-11,-58])[1],t=proj.translate();proj.translate([t[0],t[1]-y0]);MH=y1-y0;proj.clipExtent([[0,0],[1000,MH]])}gp=L.geoPath(proj);
   const feats=L.feature(world,world.objects.countries).features;const area={},main={},lab={},labA={};
   let paths="";
   S.pathList=[];
@@ -387,10 +442,10 @@ function buildMap(world){
   for(const d of S.dots){if(!S.bounds[d.c])S.bounds[d.c]=[[d.x-2,d.y-2],[d.x+2,d.y+2]];S.lab[d.c]=[d.x,d.y];S.dotC=S.dotC||new Set();S.dotC.add(d.c)}
   const defs=`<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)"><rect width="5" height="5" fill="var(--land)"/><line x1="0" y1="0" x2="0" y2="5" stroke="var(--hatch)" stroke-width="2.2"/></pattern></defs>`;
   const sph=`M0,0H1000V${MH}H0Z`,gr=gp(L.geoGraticule().step([30,30])());
-  $("#mapSvg").innerHTML=defs+`<g id="zl"><path class="sphere" d="${sph}"/><path class="grat" d="${gr}"/><g id="cg">${paths}</g><g id="dg"></g><g id="ctg"></g><g id="lg"></g></g>`;
+  $("#mapSvg").innerHTML=defs+`<g id="zl"><path class="sphere" d="${sph}"/><path class="grat" d="${gr}"/><g id="cg">${paths}</g><g id="dg"></g><g id="ctg"></g><g id="fx"></g><g id="lg"></g></g>`;
   S.passMap=`<svg viewBox="0 0 1000 ${MH}" aria-label="Passport map">${defs.replace('id="hatch"','id="hatch2"')}<path class="sphere" d="${sph}"/><g id="pg">${paths}</g><g id="pdg"></g></svg>`;
   svgSel=L.select("#mapSvg");const zl=$("#zl");
-  zm=L.zoom().on("zoom",e=>{zl.setAttribute("transform",e.transform);K=e.transform.k;S.zt=e.transform;sizeDots();placePin()});
+  zm=L.zoom().on("zoom",e=>{zl.setAttribute("transform",e.transform);K=e.transform.k;S.zt=e.transform;sizeDots();placePin();sizeFx()});
   svgSel.call(zm).on("dblclick.zoom",null);
   $("#mapSvg").addEventListener("click",e=>{const pin=e.target.closest(".chit");if(pin)return showPin(+pin.dataset.pin);if(S.pin!=null)return hidePin();const el=e.target.closest("[data-c]");if(el)openCountry(el.dataset.c)});
   const ro=new ResizeObserver(()=>{const r=$("#mapWrap").getBoundingClientRect();if(!r.width)return;K0=r.width/1000;
@@ -410,7 +465,7 @@ function sizeDots(){if(!zRaf)zRaf=requestAnimationFrame(()=>{zRaf=0;applyZoom()}
 const ZS={};
 function applyZoom(){const z=Math.max(K/K0,1),lz=Math.log2(z);
   const g=Math.max(0,lz-1.4);                       // stays flat until ~2.6x zoom, then grows
-  ZS.cr=Math.min(1.3+g*1.35,6);ZS.mr=Math.min(1.6+g*1.1,5);
+  ZS.cr=Math.min(1.3+g*1.35,6);if(S.layer==="cities")ZS.cr=Math.max(ZS.cr,3.4);ZS.mr=Math.min(1.6+g*1.1,5);
   const sw=(ZS.cr<2.4?.5:Math.min(1.6,ZS.cr*.3))+"px",big=ZS.cr>=4;
   const ring=Math.max(0,Math.min((z-6)/3,1))*.5;
   for(const d of $$("#dg circle"))d.setAttribute("r",ZS.mr/K);
@@ -441,12 +496,13 @@ function placePin(){if(S.pin==null)return;const q=S.pins?.[S.pin],t=$("#pinTip")
   if(sy-h-20<56){t.style.transform="translate(-50%,16px)";t.style.top=(sy+(ZS.cr||3))+"px";t.classList.add("below")}else{t.style.transform="";t.classList.remove("below")}}
 function paintMap(){
   if(!proj)return;
-  for(const p of $$("#cg path[data-c],#pg path[data-c]")){const f=fillOf(p.dataset.c,!p.closest("#pg"));p.style.fill=f?(f==="url(#hatch)"&&p.closest("#pg")?"url(#hatch2)":f):""}
+  const dimC=S.layer==="cities"&&S.timeY==null;
+  for(const p of $$("#cg path[data-c],#pg path[data-c]")){const f=fillOf(p.dataset.c,!p.closest("#pg"));p.style.fillOpacity=dimC&&f&&!p.closest("#pg")?.28:"";p.style.fill=f?(f==="url(#hatch)"&&p.closest("#pg")?"url(#hatch2)":f):""}
   const dotsP=S.dots.map(d=>{const f=fillOf(d.c);return f?`<circle class="mdot" data-c="${d.c}" cx="${d.x}" cy="${d.y}" r="4" fill="${f}"/>`:""}).join("");
   const dots=S.dots.map(d=>{const f=fillOf(d.c,true);return f?`<circle class="mdot" data-c="${d.c}" cx="${d.x}" cy="${d.y}" r="${(ZS.mr||3)/K}" fill="${f}"/>`:""}).join("");
-  $("#dg").innerHTML=dots;const pd=$("#pdg");if(pd)pd.innerHTML=dotsP.replaceAll("url(#hatch)","url(#hatch2)");
+  $("#dg").innerHTML=S.layer==="cities"&&S.timeY==null?"":dots;const pd=$("#pdg");if(pd)pd.innerHTML=dotsP.replaceAll("url(#hatch)","url(#hatch2)");
   const ids=viewIds(),cm=new Map();
-  if(S.timeY==null)for(const t of ids)for(const x of C){const m=mk(t,x.c);if(!m?.ct)continue;for(const ct of m.ct){if(typeof ct.la!=="number")continue;const k=x.c+"|"+ct.n;const e=cm.get(k)||{ct,c:x.c,v:[]};e.v.push(t);cm.set(k,e)}}
+  if(S.timeY==null&&S.layer!=="countries")for(const t of ids)for(const x of C){const m=mk(t,x.c);if(!m?.ct)continue;for(const ct of m.ct){if(typeof ct.la!=="number")continue;const k=x.c+"|"+ct.n;const e=cm.get(k)||{ct,c:x.c,v:[]};e.v.push(t);cm.set(k,e)}}
   $("#lg").innerHTML=C.filter(x=>fillOf(x.c,true)&&S.lab[x.c]).map(x=>{const p=S.lab[x.c],b=S.bounds[x.c],dot=S.dotC&&S.dotC.has(x.c);
     return`<text class="off" x="${p[0]}" y="${p[1]}" data-y="${p[1]}" data-d="${dot?1:0}" data-w="${b?b[1][0]-b[0][0]:0}">${esc(x.n)}</text>`}).join("");
   S.pins=[];
@@ -467,9 +523,9 @@ function legendHTML(){const ids=viewIds();let h="";
   if(ids.length>1){h+=`<span><i class="swatch" style="background:${GOLD}"></i>${ids.length===2?"Both of us":"All of us"}</span>`;ids.forEach(t=>h+=`<span><i class="swatch" style="background:${tCol(t)}"></i>Only ${esc(tName(t))}</span>`);if(ids.length>2)h+=`<span><i class="swatch" style="background:${MIX}"></i>Some of us</span>`}
   else if(ids.length)h+=`<span><i class="swatch" style="background:${tCol(ids[0])}"></i>Visited</span>`;
   if(S.showWish)h+=`<span><i class="swatch" style="background:repeating-linear-gradient(45deg,var(--hatch) 0 2px,var(--land) 2px 5px)"></i>Wishlist</span>`;return h}
-function renderMapUI(st){if(S.timeY!=null){const n=C.filter(x=>x.u&&statT(x.c).v.length).length;$("#mapStat").innerHTML=`<b class="serif" style="font-size:17px">${n}</b>&nbsp;countries by ${S.timeY}`;$("#timeY").textContent=S.timeY;$("#timeR").value=S.timeY}
-  else $("#mapStat").innerHTML=`<b class="serif" style="font-size:17px">${st.un.length}</b>&nbsp;countries · <span class="mono">${Math.round(st.un.length/195*100)}%</span>`;
-  $("#legend").innerHTML=legendHTML();$("#wishTog").setAttribute("aria-pressed",S.showWish)}
+function renderMapUI(st){if(S.timeY==null)$("#mapStat").innerHTML=`<b class="serif" style="font-size:17px">${st.un.length}</b>&nbsp;countries · <span class="mono">${Math.round(st.un.length/195*100)}%</span>`;
+  $("#legend").innerHTML=legendHTML();$("#wishTog").setAttribute("aria-pressed",S.showWish);
+  for(const b of $$("#layerSeg button"))b.setAttribute("aria-pressed",b.dataset.layer===S.layer)}
 function banner(){let h="";if(S.mode==="local")h+=`<div class="banner">Demo mode — Firebase isn't set up yet, so changes stay on this device only.</div>`;
   if(S.slow)h+=`<div class="banner">Can't reach the saved atlas yet — what you see may be out of date.</div>`;
   if(!S.canWrite)h+=`<div class="banner">This atlas can't be saved right now — check the family link.</div>`;return h}
@@ -601,7 +657,7 @@ function render(){
   if(S.sheet?.type==="country")updateCountry();
   $$("#tabs button").forEach(b=>{if(b.dataset.tab===S.tab)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
 }
-function go(tab){hidePin();if(!["map","passport","countries","trips","family"].includes(tab))tab="map";S.tab=tab;$$(".tab").forEach(s=>s.hidden=s.id!=="t-"+tab);
+function go(tab){hidePin();if(tab!=="map"&&S.timeY!=null)setTime(false);if(!["map","passport","countries","trips","family"].includes(tab))tab="map";S.tab=tab;$$(".tab").forEach(s=>s.hidden=s.id!=="t-"+tab);
   const h="#"+tab+(S.code?"&k="+S.code:"");if(location.hash!==h)history.replaceState(null,"",h);$("#main").scrollTop=0;render()}
 
 /* ---------- sheets ---------- */
@@ -725,7 +781,7 @@ function drawSw(){$("#edSw").innerHTML=PAL.map(c=>`<button data-sw="${c}" aria-p
 /* ---------- events ---------- */
 document.addEventListener("click",e=>{const el=e.target.closest("button,[data-open],[data-trip]");if(!el)return;const D=el.dataset;
   if(D.tab)return go(D.tab);
-  if(D.view){S.view=D.view;LS.set("atlas-view",S.view);render();if(S.tab==="map")fitMine();return}
+  if(D.view){S.view=D.view;LS.set("atlas-view",S.view);if(S.timeY!=null)setTime(false);render();if(S.tab==="map")fitMine();return}
   if(D.visit)return toggleVisit(D.visit);if(D.wish)return toggleWish(D.wish);
   if(D.f!==undefined&&el.closest("#fchips")){S.filter=D.f;return render()}
   if(D.k!==undefined&&el.closest("#kchips")){S.cont=D.k;return render()}
@@ -771,19 +827,74 @@ $("#scrim").addEventListener("click",closeSheet);
 $("#meBtn").addEventListener("click",()=>go("family"));
 $("#fab").addEventListener("click",()=>{go("countries");setTimeout(()=>$("#q").focus(),50)});
 $("#fitMine").addEventListener("click",fitMine);
-function stopPlay(){clearTimeout(S.playT);S.playT=null;$("#timePlay").textContent="▶";$("#timePlay").setAttribute("aria-label","Play")}
-function setTime(on){const r=yearsRange();if(on&&!r){toast("Add visit years (Timeline tab) to replay your travels");return}
-  stopPlay();S.timeY=on?r[1]:null;$("#t-map").classList.toggle("timing",on);$("#timeBtn").setAttribute("aria-pressed",on);
-  if(on){const now=new Date().getFullYear();$("#timeR").min=r[0];$("#timeR").max=Math.max(r[1],r[0]+1);}render()}
+/* ======== Replay: travel through the years ======== */
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const IC_PLAY='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>',
+      IC_PAUSE='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4.5" height="14" rx="1.2"/><rect x="13.5" y="5" width="4.5" height="14" rx="1.2"/></svg>',
+      IC_AGAIN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v4.5h4.5"/></svg>';
+const RP={ys:[],i:-1,T:null,playing:false,count:0};
+function busyYears(){const ids=viewIds();return[...new Set([...S.col.marks.values()].filter(m=>ids.includes(m.t)&&m.v).flatMap(m=>m.y||[]))].sort((a,b)=>a-b)}
+function yearInfo(y){const ids=viewIds(),cs=[],nw=[];for(const x of C){let inY=false,first=Infinity;for(const t of ids){const m=mk(t,x.c);if(!m?.v)continue;for(const z of m.y||[]){if(z===y)inY=true;first=Math.min(first,z)}}
+    if(inY){cs.push(x.c);if(first===y)nw.push(x.c)}}
+  cs.sort((a,b)=>(nw.includes(b)-nw.includes(a))||CB[a].n.localeCompare(CB[b].n));return{cs,nw}}
+function countBy(y){const ids=viewIds();return C.filter(x=>x.u&&ids.some(t=>{const m=mk(t,x.c);return m?.v&&(m.y||[]).some(z=>z<=y)})).length}
+function setPlayIcon(){const b=$("#timePlay");b.innerHTML=RP.playing?IC_PAUSE:(RP.i>=RP.ys.length-1&&RP.done?IC_AGAIN:IC_PLAY);b.setAttribute("aria-label",RP.playing?"Pause":"Play")}
+function stopPlay(){clearTimeout(RP.T);RP.T=null;RP.playing=false;$("#tcBar").className="";setPlayIcon()}
+function buildTrack(){const n=RP.ys.length,pos=i=>n<2?50:(i/(n-1))*100;
+  const cur=RP.i<0?-1:RP.i,far=i=>cur<0||Math.abs(pos(i)-pos(cur))>=17;
+  const showLab=i=>i===cur||(n<=6&&far(i))||((i===0||i===n-1)&&far(i));
+  $("#ttrack").innerHTML=`<div class="ln"></div><div class="pg" id="tpg"></div>`+RP.ys.map((y,i)=>`<button class="tk${i<RP.i?" done":""}${i===RP.i?" cur":""}" data-ti="${i}" style="left:calc(12px + (100% - 24px) * ${pos(i)/100})" aria-label="${y}"></button>${showLab(i)?`<span class="tlab${i===RP.i?" cur":""}" style="left:calc(12px + (100% - 24px) * ${pos(i)/100})">${y}</span>`:""}`).join("");
+  requestAnimationFrame(()=>{const pg=$("#tpg");if(pg)pg.style.width=`calc((100% - 24px) * ${RP.i<0?0:pos(RP.i)/100})`})}
+function countUp(to){const el=$("#tcCount"),from=RP.count;RP.count=to;if(RM||from===to){el.textContent=to;return}const t0=performance.now(),d=700;
+  const f=t=>{const p=Math.min((t-t0)/d,1),e=1-Math.pow(1-p,3);el.textContent=Math.round(from+(to-from)*e);if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+function caption(y,info){const yr=$("#tcYear");yr.textContent=y;yr.classList.remove("roll");void yr.offsetWidth;yr.classList.add("roll");
+  const ret=info.cs.length-info.nw.length;$("#tcSub").textContent=[info.nw.length?`${info.nw.length} new countr${info.nw.length===1?"y":"ies"}`:"",ret?`${ret} return visit${ret>1?"s":""}`:""].filter(Boolean).join(" · ");
+  $("#tcFlags").innerHTML=info.cs.map((c,i)=>`<span class="${info.nw.includes(c)?"nw":""}" style="animation-delay:${(RM?0:350+i*110)}ms"><i>${flag(c)}</i>${esc(CB[c].n)}</span>`).join("");
+  $("#tcCountL").textContent="countries";countUp(countBy(y))}
+function homePt(){return S.lab?.IL||null}
+function cameraTo(cs,dur){const bx=cs.map(c=>S.bounds[c]).filter(Boolean);const h=homePt();if(h)bx.push([[h[0]-4,h[1]-4],[h[0]+4,h[1]+4]]);if(!bx.length)return;
+  const r=$("#mapWrap").getBoundingClientRect(),W=r.width,H=r.height,top=(($("#tcap").offsetHeight||150)+24),bot=96;
+  let x0=Math.min(...bx.map(b=>b[0][0])),y0=Math.min(...bx.map(b=>b[0][1])),x1=Math.max(...bx.map(b=>b[1][0])),y1=Math.max(...bx.map(b=>b[1][1]));
+  const minW=90;if(x1-x0<minW){const c=(x0+x1)/2;x0=c-minW/2;x1=c+minW/2}
+  const aw=W-48,ah=Math.max(H-top-bot,120);let k=Math.min(aw/(x1-x0),ah/(y1-y0));k=Math.max(K0,Math.min(k,K0*7));
+  const t=L.zoomIdentity.translate(W/2-k*(x0+x1)/2,top+ah/2-k*(y0+y1)/2).scale(k);
+  if(RM||!dur)svgSel.call(zm.transform,t);else svgSel.transition().duration(dur).ease(L.easeCubicInOut).call(zm.transform,t)}
+function effects(info){const fx=$("#fx");for(const a of $$("#fx .arc"))a.classList.add("old");setTimeout(()=>{for(const a of $$("#fx .old"))a.remove()},700);
+  for(const o of $$("#fx .rip,#fx .lnd"))o.remove();
+  if(RM)return;const h=homePt(),ids=viewIds();const k=K||1;let g="";
+  if(h&&!$("#fx .home"))g+=`<circle class="home" cx="${h[0]}" cy="${h[1]}" r="${3.2/k}"/>`;
+  info.cs.forEach((c,i)=>{const p=S.lab[c];if(!p)return;const col=colorOf({v:ids.filter(t=>(mk(t,c)?.y||[]).includes(+$("#tcYear").textContent)),ids})||GOLD,d0=900+i*140;
+    if(h&&c!=="IL"){const dx=p[0]-h[0],dy=p[1]-h[1],dist=Math.hypot(dx,dy);if(dist>3){const mx=(h[0]+p[0])/2-dy*.22,my=(h[1]+p[1])/2-Math.abs(dx)*.22-dist*.08;
+      g+=`<path class="arc" pathLength="1" stroke="${col}" d="M${h[0]},${h[1]} Q${mx},${my} ${p[0]},${p[1]}" style="animation-delay:${d0-500}ms"/>`}}
+    const rr=Math.max(18,Math.min(60,(S.bounds[c]?(S.bounds[c][1][0]-S.bounds[c][0][0])*K*.7:24)))/k;
+    g+=`<circle class="rip" cx="${p[0]}" cy="${p[1]}" r="${rr}" stroke="${col}" style="animation-delay:${d0+300}ms"/><circle class="lnd" cx="${p[0]}" cy="${p[1]}" r="${4.2/k}" fill="${col}" style="animation-delay:${d0+250}ms"/>`;
+    for(const el of $$(`#cg path[data-c="${c}"]`)){el.classList.remove("pop");void el.getBBox;el.style.animationDelay=(d0+250)+"ms";requestAnimationFrame(()=>el.classList.add("pop"))}});
+  fx.insertAdjacentHTML("beforeend",g)}
+function sizeFx(){for(const c of $$("#fx .home"))c.setAttribute("r",3.2/K);for(const c of $$("#fx .lnd"))c.setAttribute("r",4.2/K)}
+function showYear(i,{fly=true}={}){RP.i=i;const y=RP.ys[i],info=yearInfo(y);S.timeY=y;render();buildTrack();caption(y,info);
+  if(fly)cameraTo(info.cs,1100);setTimeout(()=>effects(info),RM?0:fly?250:0);return info}
+function holdFor(info){return RM?1500:Math.min(2600+info.cs.length*160,4200)}
+function finale(){RP.playing=false;RP.done=true;const all=busyYears();S.timeY=all[all.length-1];render();buildTrack();
+  const yr=$("#tcYear");yr.textContent=all.length>1?`${all[0]}–${String(all[all.length-1]).slice(2)}`:String(all[0]);yr.classList.remove("roll");void yr.offsetWidth;yr.classList.add("roll");
+  const n=countBy(all[all.length-1]);countUp(n);$("#tcSub").textContent=`${all.length} year${all.length>1?"s":""} of travel · ${Math.round(n/195*100)}% of the world`;$("#tcFlags").innerHTML="";
+  for(const a of $$("#fx .arc"))a.classList.add("old");for(const o of $$("#fx .rip,#fx .lnd"))o.remove();
+  const cs=C.filter(x=>viewIds().some(t=>{const m=mk(t,x.c);return m?.v&&(m.y||[]).length})).map(x=>x.c);cameraTo(cs,1400);setPlayIcon()}
+function play(){RP.ys=busyYears();if(!RP.ys.length)return;RP.playing=true;RP.done=false;
+  let i=RP.i>=0&&RP.i<RP.ys.length-1&&!RP.fresh?RP.i+1:0;RP.fresh=false;if(i===0)RP.count=0;setPlayIcon();
+  const step=()=>{if(!RP.playing)return;const info=showYear(i);const hold=holdFor(info);const bar=$("#tcBar");bar.className="";void bar.offsetWidth;bar.style.animationDuration=hold+"ms";bar.className="run";
+    RP.T=setTimeout(()=>{if(!RP.playing)return;if(i>=RP.ys.length-1){finale();return}i++;step()},hold)};step()}
+function setTime(on){if(on){RP.ys=busyYears();if(!RP.ys.length){toast("Add visit years (Timeline tab) to replay your travels");return}}
+  stopPlay();hidePin();$("#fx").innerHTML="";for(const p of $$("#cg path.pop"))p.classList.remove("pop");
+  $("#t-map").classList.toggle("timing",on);$("#timeBtn").setAttribute("aria-pressed",on);
+  if(on){RP.i=-1;RP.count=0;RP.done=false;RP.fresh=true;S.timeY=RP.ys[0]-1;$("#tcYear").textContent=RP.ys[0];$("#tcCount").textContent="0";
+    $("#tcSub").textContent=`${RP.ys.length} year${RP.ys.length>1?"s":""} with travels · press play`;$("#tcFlags").innerHTML="";buildTrack();render();fitWorld();setTimeout(play,RM?0:650)}
+  else{S.timeY=null;RP.i=-1;render();fitMine()}}
 $("#timeBtn").addEventListener("click",()=>setTime(S.timeY==null));
-$("#timeR").addEventListener("input",e=>{stopPlay();S.timeY=+e.target.value;render()});
-$("#timePlay").addEventListener("click",()=>{if(S.playT)return stopPlay();const r=yearsRange();if(!r)return;
-  const ids=viewIds(),ys=[...new Set([...S.col.marks.values()].filter(m=>ids.includes(m.t)&&m.v).flatMap(m=>m.y||[]))].sort((a,b)=>a-b);if(!ys.length)return;
-  // play only the years that have countries: start at the first one (or the next one after the slider), then jump year to year
-  let i=S.timeY>=ys[ys.length-1]?0:Math.max(0,ys.findIndex(y=>y>=S.timeY));if(S.timeY>=ys[ys.length-1]||S.timeY<ys[0])i=0;
-  S.timeY=ys[i];render();$("#timePlay").textContent="❚❚";$("#timePlay").setAttribute("aria-label","Pause");
-  const step=()=>{i++;if(i>=ys.length)return stopPlay();S.timeY=ys[i];render();S.playT=setTimeout(step,1100)};
-  S.playT=setTimeout(step,1100)});$("#fitWorld").addEventListener("click",fitWorld);
+$("#timeExit").addEventListener("click",()=>setTime(false));
+$("#timePlay").addEventListener("click",()=>{if(RP.playing)return stopPlay();if(RP.done){RP.i=-1;RP.count=0;RP.fresh=true;RP.done=false}play()});
+$("#ttrack").addEventListener("click",e=>{const b=e.target.closest(".tk");if(!b)return;stopPlay();RP.done=false;RP.fresh=false;const info=showYear(+b.dataset.ti);setPlayIcon()});
+document.addEventListener("click",e=>{const b=e.target.closest("#layerSeg button");if(!b)return;S.layer=b.dataset.layer;LS.set("atlas-layer",S.layer);hidePin();render()});
+$("#fitWorld").addEventListener("click",fitWorld);
 $("#wishTog").addEventListener("click",()=>{S.showWish=!S.showWish;render()});
 $("#q").addEventListener("input",e=>{S.q=e.target.value;renderList()});
 document.addEventListener("input",async e=>{
