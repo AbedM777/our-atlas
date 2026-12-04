@@ -54,7 +54,17 @@ main{overflow-y:auto;-webkit-overflow-scrolling:touch;position:relative}
 #cg path[data-c]{cursor:pointer}
 .mdot{stroke:var(--border);stroke-width:1;vector-effect:non-scaling-stroke}
 #lg text{font-family:Inter,system-ui,sans-serif;font-weight:600;fill:var(--ink);stroke:var(--paper);stroke-linejoin:round;paint-order:stroke;text-anchor:middle;dominant-baseline:central;pointer-events:none}
-.cdot{stroke:#fff;stroke-width:2.2;vector-effect:non-scaling-stroke;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.45))}
+.cdot{stroke:#fff;stroke-width:1;vector-effect:non-scaling-stroke;pointer-events:none}
+.cdot.big{filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.45))}
+.chit{fill:transparent;cursor:pointer}
+.pintip{position:absolute;z-index:5;transform:translate(-50%,calc(-100% - 14px));background:var(--card);border-radius:14px;box-shadow:0 4px 16px #0003;padding:10px 12px 10px 14px;min-width:150px;max-width:240px;pointer-events:auto}
+.pintip[hidden]{display:none}
+.pintip.below::after{bottom:auto;top:-7px}
+.pintip::after{content:"";position:absolute;left:50%;bottom:-7px;width:14px;height:14px;background:var(--card);transform:translateX(-50%) rotate(45deg);border-radius:2px}
+.pintip b{display:block;font:600 17px/1.2 Fraunces,Georgia,serif;padding-right:22px}
+.pintip small{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:var(--ink-soft);font-size:13px;margin-top:3px}
+.pintip .go{margin-top:8px;font-size:13px;font-weight:600;color:var(--terracotta);min-height:32px;padding:0;position:relative;z-index:1}
+.pintip .px{position:absolute;top:4px;right:4px;width:32px;height:32px;display:grid;place-items:center;color:var(--ink-soft);z-index:1}
 .cring{fill:none;stroke-width:1.4;vector-effect:non-scaling-stroke;opacity:0;transition:opacity .2s}
 #lg text{transition:opacity .18s}#lg text.off{opacity:0;visibility:hidden}
 #lg text.cl{font-weight:500;font-style:italic}
@@ -247,6 +257,7 @@ ol.steps{padding-left:20px;margin:6px 0}ol.steps li{margin:6px 0}
       </div>
     </div>
     <div class="legend" id="legend"></div>
+    <div class="pintip" id="pinTip" hidden role="dialog" aria-label="City"></div>
     <div id="timebar" role="group" aria-label="Replay through the years"><button id="timePlay" aria-label="Play">▶</button><b id="timeY">—</b><input type="range" id="timeR" min="2000" max="2026" step="1" aria-label="Year"></div>
     <button class="fab float" id="fab" style="right:16px;bottom:16px" aria-label="Add countries">
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
@@ -372,9 +383,9 @@ function buildMap(world){
   $("#mapSvg").innerHTML=defs+`<g id="zl"><path class="sphere" d="${sph}"/><path class="grat" d="${gr}"/><g id="cg">${paths}</g><g id="dg"></g><g id="ctg"></g><g id="lg"></g></g>`;
   S.passMap=`<svg viewBox="0 0 1000 ${MH}" aria-label="Passport map">${defs.replace('id="hatch"','id="hatch2"')}<path class="sphere" d="${sph}"/><g id="pg">${paths}</g><g id="pdg"></g></svg>`;
   svgSel=L.select("#mapSvg");const zl=$("#zl");
-  zm=L.zoom().on("zoom",e=>{zl.setAttribute("transform",e.transform);K=e.transform.k;sizeDots()});
+  zm=L.zoom().on("zoom",e=>{zl.setAttribute("transform",e.transform);K=e.transform.k;S.zt=e.transform;sizeDots();placePin()});
   svgSel.call(zm).on("dblclick.zoom",null);
-  $("#mapSvg").addEventListener("click",e=>{const el=e.target.closest("[data-c]");if(el)openCountry(el.dataset.c)});
+  $("#mapSvg").addEventListener("click",e=>{const pin=e.target.closest(".chit");if(pin)return showPin(+pin.dataset.pin);if(S.pin!=null)return hidePin();const el=e.target.closest("[data-c]");if(el)openCountry(el.dataset.c)});
   const ro=new ResizeObserver(()=>{const r=$("#mapWrap").getBoundingClientRect();if(!r.width)return;K0=r.width/1000;
     zm.scaleExtent([K0,K0*60]).translateExtent([[0,-MH*.15],[1000,MH*1.15]]);if(!S.fitted){S.fitted=true;fitMine()}});
   ro.observe($("#mapWrap"));
@@ -391,10 +402,11 @@ let zRaf=0;
 function sizeDots(){if(!zRaf)zRaf=requestAnimationFrame(()=>{zRaf=0;applyZoom()})}
 const ZS={};
 function applyZoom(){const z=Math.max(K/K0,1),lz=Math.log2(z);
-  ZS.cr=Math.min(2.4+lz*1.45,7.5);ZS.mr=Math.min(2.6+lz*1.1,6);
+  ZS.cr=Math.min(1.5+lz*1.6,7);ZS.mr=Math.min(1.8+lz*1.2,6);const sw=Math.max(.6,Math.min(2,ZS.cr*.4))+"px",big=ZS.cr>=3.2;
   const ring=Math.max(0,Math.min((z-2.2)/2.5,1))*.55;
   for(const d of $$("#dg circle"))d.setAttribute("r",ZS.mr/K);
-  for(const d of $$("#ctg .cdot"))d.setAttribute("r",ZS.cr/K);
+  for(const d of $$("#ctg .cdot")){d.setAttribute("r",ZS.cr/K);d.style.strokeWidth=sw;d.classList.toggle("big",big)}
+  for(const d of $$("#ctg .chit"))d.setAttribute("r",Math.max(ZS.cr+6,12)/K);
   for(const d of $$("#ctg .cring")){d.setAttribute("r",(ZS.cr+3.5)/K);d.style.opacity=ring}
   sizeLabels(z,lz)}
 function sizeLabels(z=Math.max(K/K0,1),lz=Math.log2(z)){
@@ -408,6 +420,16 @@ function sizeLabels(z=Math.max(K/K0,1),lz=Math.log2(z)){
   const doCities=()=>{for(const t of ct){const w=t.textContent.length*fsT*.56,h=fsT*1.25,y=+t.dataset.y-(cr+fsT*.8)/K;t.setAttribute("y",y);
       put(t,z>=4.5,+t.getAttribute("x")*K,y*K,w,h,fsT)}};
   doCountries();doCities()}
+function showPin(i){const q=S.pins?.[i];if(!q)return;S.pin=i;S.pinRef={n:q.n,c:q.c};const x=CB[q.c];
+  $("#pinTip").innerHTML=`<button class="px" data-pinx aria-label="Close">${ICON.x}</button><b>${esc(q.n)}</b><small>${flag(q.c)} ${esc(x?.n||q.c)}${q.v.map(t=>`<span style="display:inline-flex;align-items:center;gap:4px"><i class="dot" style="background:${tCol(t)};width:8px;height:8px"></i>${esc(tName(t))}</span>`).join("")}</small><button class="go" data-open="${q.c}">Open ${esc(x?.n||"country")} ›</button>`;
+  $("#pinTip").hidden=false;placePin()}
+function hidePin(){S.pin=null;S.pinRef=null;const t=$("#pinTip");if(t)t.hidden=true}
+function placePin(){if(S.pin==null)return;const q=S.pins?.[S.pin],t=$("#pinTip");if(!q||!t)return;const zt=S.zt||{x:0,y:0,k:K};
+  const r=$("#mapWrap").getBoundingClientRect(),sx=zt.x+q.x*zt.k,sy=zt.y+q.y*zt.k;
+  if(sx<0||sy<0||sx>r.width||sy>r.height){t.style.visibility="hidden";return}t.style.visibility="";
+  const w=t.offsetWidth||180,h=t.offsetHeight||80,cx=Math.max(w/2+8,Math.min(r.width-w/2-(sy<230?70:8),sx));
+  t.style.left=cx+"px";t.style.top=(sy-(ZS.cr||3))+"px";
+  if(sy-h-20<56){t.style.transform="translate(-50%,16px)";t.style.top=(sy+(ZS.cr||3))+"px";t.classList.add("below")}else{t.style.transform="";t.classList.remove("below")}}
 function paintMap(){
   if(!proj)return;
   for(const p of $$("#cg path[data-c],#pg path[data-c]")){const f=fillOf(p.dataset.c,!p.closest("#pg"));p.style.fill=f?(f==="url(#hatch)"&&p.closest("#pg")?"url(#hatch2)":f):""}
@@ -418,8 +440,12 @@ function paintMap(){
   if(S.timeY==null)for(const t of ids)for(const x of C){const m=mk(t,x.c);if(!m?.ct)continue;for(const ct of m.ct){if(typeof ct.la!=="number")continue;const k=x.c+"|"+ct.n;const e=cm.get(k)||{ct,c:x.c,v:[]};e.v.push(t);cm.set(k,e)}}
   $("#lg").innerHTML=C.filter(x=>fillOf(x.c,true)&&S.lab[x.c]).map(x=>{const p=S.lab[x.c],b=S.bounds[x.c],dot=S.dotC&&S.dotC.has(x.c);
     return`<text class="off" x="${p[0]}" y="${p[1]}" data-y="${p[1]}" data-d="${dot?1:0}" data-w="${b?b[1][0]-b[0][0]:0}">${esc(x.n)}</text>`}).join("");
-  $("#ctg").innerHTML=[...cm.values()].map(e=>{const p=proj([e.ct.lo,e.ct.la]);if(!p)return"";const col=colorOf({v:e.v,ids})||GOLD;
-    return`<circle class="cring" cx="${p[0]}" cy="${p[1]}" r="${((ZS.cr||3)+3.5)/K}" stroke="${col}"/><circle class="cdot" data-c="${e.c}" cx="${p[0]}" cy="${p[1]}" r="${(ZS.cr||3)/K}" fill="${col}"><title>${esc(e.ct.n)}</title></circle>`}).join("");
+  S.pins=[];
+  const pinsSvg=[...cm.values()].map(e=>{const p=proj([e.ct.lo,e.ct.la]);if(!p)return"";const col=colorOf({v:e.v,ids})||GOLD;
+    S.pins.push({n:e.ct.n,c:e.c,v:e.v,x:p[0],y:p[1]});
+    return`<circle class="cring" cx="${p[0]}" cy="${p[1]}" r="${((ZS.cr||3)+3.5)/K}" stroke="${col}"/><circle class="cdot" cx="${p[0]}" cy="${p[1]}" r="${(ZS.cr||3)/K}" fill="${col}"/>`}).join("");
+  $("#ctg").innerHTML=pinsSvg+S.pins.map((q,i)=>`<circle class="chit" data-pin="${i}" cx="${q.x}" cy="${q.y}" r="${12/K}" aria-label="${esc(q.n)}"/>`).join("");
+  if(S.pin!=null){const q=S.pinRef,i=S.pins.findIndex(p=>q&&p.n===q.n&&p.c===q.c);if(i<0)hidePin();else{S.pin=i;placePin()}}
   applyZoom();
 }
 
@@ -560,7 +586,7 @@ function render(){
   if(S.sheet?.type==="country")updateCountry();
   $$("#tabs button").forEach(b=>{if(b.dataset.tab===S.tab)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
 }
-function go(tab){if(!["map","passport","countries","trips","family"].includes(tab))tab="map";S.tab=tab;$$(".tab").forEach(s=>s.hidden=s.id!=="t-"+tab);
+function go(tab){hidePin();if(!["map","passport","countries","trips","family"].includes(tab))tab="map";S.tab=tab;$$(".tab").forEach(s=>s.hidden=s.id!=="t-"+tab);
   const h="#"+tab+(S.code?"&k="+S.code:"");if(location.hash!==h)history.replaceState(null,"",h);$("#main").scrollTop=0;render()}
 
 /* ---------- sheets ---------- */
@@ -720,7 +746,8 @@ document.addEventListener("click",e=>{const el=e.target.closest("button,[data-op
     put("travelers/"+id,()=>({name:nm,color:PAL.find(c=>!used.has(c))||PAL[ts.length%PAL.length],order:ts.length+1}));if(!S.view)S.view=id;return}
   if(D.export!==undefined){const out={};for(const k in S.col)out[k]=Object.fromEntries(S.col[k]);navigator.clipboard?.writeText(JSON.stringify(out,null,1)).then(()=>toast("Copied")).catch(()=>toast("Copy isn't allowed here"));return}
   if(D.copylink!==undefined){navigator.clipboard?.writeText(familyLink()).then(()=>toast("Family link copied")).catch(()=>toast(familyLink()));return}
-  if(D.open)return openCountry(D.open);
+  if(D.pinx!==undefined)return hidePin();
+  if(D.open){hidePin();return openCountry(D.open)}
 });
 $("#scrim").addEventListener("click",closeSheet);
 $("#meBtn").addEventListener("click",()=>go("family"));
