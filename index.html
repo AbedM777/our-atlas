@@ -491,6 +491,10 @@ function renderPassport(st){
       <text x="258" y="104" text-anchor="middle" class="vlab" fill="${tCol(b)}">${ob}</text></svg>
     <div class="muted" style="display:flex;justify-content:space-between;width:100%;max-width:340px"><span>Only ${esc(tName(a))}</span><span>Both</span><span>Only ${esc(tName(b))}</span></div></div>`}
   const yr={};for(const x of C){let f=null;for(const t of ids){const y=mk(t,x.c)?.y;if(y&&y.length){const m=Math.min(...y);f=f===null?m:Math.min(f,m)}}if(f)yr[f]=(yr[f]||0)+1}
+  const vy={};for(const x of C){const seen=new Set();for(const t of ids)for(const y of mk(t,x.c)?.v?(mk(t,x.c).y||[]):[])seen.add(y);for(const y of seen)vy[y]=(vy[y]||0)+1}
+  const vys=Object.keys(vy).map(Number).sort();
+  if(vys.length){const mx=Math.max(...Object.values(vy)),list=vys.slice(-12);
+    h+=`<div class="card"><h2>Countries visited by year</h2><div class="years">${list.map(y=>`<div><span class="mono">${vy[y]}</span><i style="height:${vy[y]/mx*80}%;background:${col}"></i><span class="mono">'${String(y).slice(2)}</span></div>`).join("")}</div><div class="muted" style="margin-top:6px">Every country you were in that year, including return visits</div></div>`}
   const ys=Object.keys(yr).map(Number).sort();
   if(ys.length){const mx=Math.max(...Object.values(yr));const list=ys.slice(-12);
     h+=`<div class="card"><h2>New countries by year</h2><div class="years">${list.map(y=>`<div><span class="mono">${yr[y]}</span><i style="height:${yr[y]/mx*80}%"></i><span class="mono">'${String(y).slice(2)}</span></div>`).join("")}</div></div>`}
